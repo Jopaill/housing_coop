@@ -23,6 +23,7 @@ public class MemberListDaoImpl implements MemberListDao {
                     p.phone,
                     p.username AS "EMAIL",
                     p.is_member,
+                    p.has_email,
                     admin.admin_name,
                     c.committee_name,
                     r.responsibility_name,
@@ -52,6 +53,7 @@ public class MemberListDaoImpl implements MemberListDao {
                         .phone(rs.getString("phone"))
                         .email(rs.getString("EMAIL"))
                         .isMember(rs.getBoolean("is_member")) // Note: getBoolean results to 'false' when value is null (see getBoolean() docs)
+                        .hasEmail(rs.getBoolean("has_email")) // Note: getBoolean results to 'false' when value is null (see getBoolean() docs)
                         .adminName(rs.getString("admin_name"))
                         .committee(rs.getString("committee_name"))
                         .responsibility(rs.getString("responsibility_name"))

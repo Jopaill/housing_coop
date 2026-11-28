@@ -22,6 +22,7 @@ public class MemberDtoTransformer {
                             .phone(memberDto.phone())
                             .email(memberDto.email())
                             .isMember(memberDto.isMember())
+                            .hasEmail(memberDto.hasEmail())
                             .isEmpty(null == memberDto.firstName()) // When an apartment is empty, the `LEFT JOIN person` results in `FIRST_NAME = NULL`
                             .admin(memberDto.adminName())
                             .committeeResponsibilityMap(new HashMap<>())

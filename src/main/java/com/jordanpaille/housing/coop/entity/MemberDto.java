@@ -10,6 +10,7 @@ public record MemberDto(
         String phone,
         String email,
         boolean isMember,
+        boolean hasEmail,
         String adminName,
         String committee,
         String responsibility,

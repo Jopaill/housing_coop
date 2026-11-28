@@ -56,7 +56,7 @@
                     <li
                         th:each="member : ${members}"
                         th:classappend="${member.isMember == false and member.isEmpty == false} ? 'member-external hidden' : ''"
-                        th:attr="data-admin=${member.admin != null},data-is-member=${member.isMember},data-is-empty=${member.isEmpty},data-first-name=${member.firstName},data-last-name=${member.lastName}"
+                        th:attr="data-admin=${member.admin != null},data-is-member=${member.isMember},data-is-empty=${member.isEmpty},data-has-email=${member.hasEmail},data-first-name=${member.firstName},data-last-name=${member.lastName}"
                         data-selected="false"
                         class="member-row group flex min-h-10 cursor-pointer items-stretch gap-2 rounded-lg border border-gray-300 bg-white shadow-sm data-[is-empty=true]:cursor-default data-[selected=true]:border-[var(--coop-green-700)] data-[selected=true]:bg-[var(--coop-green-700)] data-[selected=true]:text-[var(--coop-pink-400)]"
                     >
@@ -87,7 +87,7 @@
                                             <p class="member-contact-details" hidden th:text="${member.phone}"></p>
                                         </div>
                                     </div>
-                                    <p class="member-contact-details member-email" hidden th:text="${member.email}"></p>
+                                    <p th:if="${member.hasEmail}" class="member-contact-details member-email" hidden th:text="${member.email}"></p>
                                     <ul th:if="${not #maps.isEmpty(member.committeeResponsibilityMap)}" class="member-committees" hidden>
                                         <li th:each="entry : ${member.committeeResponsibilityMap}" class="member-committee-key" th:attr="data-committee-key=${entry.key}">
                                             <span th:if="${#lists.isEmpty(entry.value)}" th:text="${entry.key}"></span>
@@ -112,9 +112,9 @@
                             </button>
                             <div th:if="${member.isMember == true}" class="member-actions-menu absolute right-full top-1/2 z-30 mr-2 hidden min-w-48 -translate-y-1/2 rounded-lg border border-gray-300 bg-white p-1 shadow-lg">
                                 <a th:if="${member.phone != null and !#strings.isEmpty(member.phone)}" th:href="|tel:${member.phone}|" th:text="|Appeler ${member.firstName}|" class="block px-3 py-2 hover:bg-indigo-50"></a>
-                                <a th:if="${member.email != null and !#strings.isEmpty(member.email)}" th:href="|mailto:${member.email}|" class="block px-3 py-2 hover:bg-indigo-50">Envoyer un courriel</a>
+                                <a th:if="${member.hasEmail and member.email != null and !#strings.isEmpty(member.email)}" th:href="|mailto:${member.email}|" class="block px-3 py-2 hover:bg-indigo-50">Envoyer un courriel</a>
                                 <button th:if="${member.phone != null and !#strings.isEmpty(member.phone)}" type="button" class="member-copy-action block w-full px-3 py-2 text-left hover:bg-indigo-50" th:attr="data-copy-text=${member.phone}" data-copy-label="Copier numéro">Copier numéro</button>
-                                <button th:if="${member.email != null and !#strings.isEmpty(member.email)}" type="button" class="member-copy-action block w-full px-3 py-2 text-left hover:bg-indigo-50" th:attr="data-copy-text=${member.email}" data-copy-label="Copier courriel">Copier courriel</button>
+                                <button th:if="${member.hasEmail and member.email != null and !#strings.isEmpty(member.email)}" type="button" class="member-copy-action block w-full px-3 py-2 text-left hover:bg-indigo-50" th:attr="data-copy-text=${member.email}" data-copy-label="Copier courriel">Copier courriel</button>
                             </div>
                         </div>
                         <div
@@ -146,6 +146,7 @@
                         <div class="flex items-center">
                             <button id="copy-selected-emails" type="button" class="rounded-lg border px-3 py-2 disabled:cursor-not-allowed disabled:opacity-50" disabled>Copier les courriels</button>
                         </div>
+                        <p id="selected-emails-warning" class="mt-1 text-xs text-amber-700" aria-live="polite"></p>
                         <p id="copy-selected-emails-status" class="mt-1 text-xs text-gray-600" aria-live="polite"></p>
                     </div>
                 </div>
@@ -168,6 +169,7 @@
             const selectedMemberCount = document.getElementById("selected-member-count");
             const copySelectedEmailsButton = document.getElementById("copy-selected-emails");
             const clearSelectedMembersButton = document.getElementById("clear-selected-members");
+            const selectedEmailsWarning = document.getElementById("selected-emails-warning");
             const copySelectedEmailsStatus = document.getElementById("copy-selected-emails-status");
             const memberActionButtons = document.querySelectorAll(".member-actions-toggle");
             const memberActionMenus = document.querySelectorAll(".member-actions-menu");
@@ -272,7 +274,7 @@
 
             function getSelectedEmails() {
                 const emails = Array.from(memberRows)
-                    .filter((member) => member.dataset.isMember === "true" && member.dataset.isEmpty !== "true" && member.classList.contains("member-selected"))
+                    .filter((member) => member.dataset.isMember === "true" && member.dataset.isEmpty !== "true" && member.dataset.hasEmail === "true" && member.classList.contains("member-selected"))
                     .map((member) => {
                         const email = member.querySelector(".member-email");
                         return email ? email.textContent.trim() : "";
@@ -285,10 +287,14 @@
             function updateSelectedEmails() {
                 const selectedMembers = Array.from(memberRows).filter((member) => member.dataset.isMember === "true" && member.dataset.isEmpty !== "true" && member.classList.contains("member-selected"));
                 const emails = getSelectedEmails();
+                const membersWithoutEmail = selectedMembers.filter((member) => member.dataset.hasEmail === "false");
 
                 selectedEmailsPreview.textContent = emails.length > 0 ? emails.join(", ") : "Aucun courriel sélectionné.";
                 selectedMemberCount.textContent = `${selectedMembers.length} membre${selectedMembers.length === 1 ? "" : "s"} sélectionné${selectedMembers.length === 1 ? "" : "s"}`;
                 copySelectedEmailsButton.disabled = emails.length === 0;
+                selectedEmailsWarning.textContent = membersWithoutEmail
+                    .map((member) => `⚠️: ${member.dataset.firstName || ""} ${member.dataset.lastName || ""} n'a pas de courriel`)
+                    .join(" · ");
                 copySelectedEmailsStatus.textContent = "";
                 selectedEmailsPanel.classList.toggle("hidden", selectedMembers.length === 0);
             }
