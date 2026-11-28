@@ -21,7 +21,7 @@ primary_region = 'yyz'
   interval = "30s"
   method = "GET"
   timeout = "5s"
-  path = "/login"
+  path = "/public/login"
 
 [[restart]]
 policy = "never"
