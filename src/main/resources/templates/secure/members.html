@@ -293,7 +293,7 @@
                 selectedMemberCount.textContent = `${selectedMembers.length} membre${selectedMembers.length === 1 ? "" : "s"} sélectionné${selectedMembers.length === 1 ? "" : "s"}`;
                 copySelectedEmailsButton.disabled = emails.length === 0;
                 selectedEmailsWarning.textContent = membersWithoutEmail
-                    .map((member) => `⚠️: ${member.dataset.firstName || ""} ${member.dataset.lastName || ""} n'a pas de courriel`)
+                    .map((member) => `⚠️ ${member.dataset.firstName || ""} ${member.dataset.lastName || ""} n'a pas de courriel`)
                     .join(" · ");
                 copySelectedEmailsStatus.textContent = "";
                 selectedEmailsPanel.classList.toggle("hidden", selectedMembers.length === 0);

@@ -28,6 +28,7 @@ CREATE TABLE IF NOT EXISTS persons (
     last_name  VARCHAR(50) NOT NULL,
     phone      VARCHAR(18),
     is_member  BOOLEAN NOT NULL DEFAULT TRUE,
+    has_email  BOOLEAN NOT NULL DEFAULT TRUE,
     CONSTRAINT fk_person_users FOREIGN KEY (username) REFERENCES users(username)
 );
 CREATE UNIQUE INDEX IF NOT EXISTS person_name_unique ON persons (first_name, last_name);
