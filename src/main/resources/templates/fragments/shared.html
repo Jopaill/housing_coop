@@ -2,6 +2,7 @@
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
     <body>
         <header th:fragment="siteHeader" class="flex items-center border-b-2 bg-[var(--coop-green-700)] py-1">
+            <a th:href="@{/home}" class="flex items-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--coop-pink-400)]">
             <svg fill="currentColor" class="mx-3 h-8 w-8 text-[var(--coop-pink-400)]" id="Layer_1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" xml:space="preserve">
                 <g>
                     <g>
@@ -161,6 +162,7 @@
                 <span class="sm:hidden">Coop J-M</span>
                 <span class="hidden sm:inline">Coopérative Jeanne-Mance</span>
             </h1>
+            </a>
         </header>
 
         <div th:fragment="mainNavigation" class="relative flex-none">
