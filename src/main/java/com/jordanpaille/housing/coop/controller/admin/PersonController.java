@@ -2,6 +2,7 @@ package com.jordanpaille.housing.coop.controller.admin;
 
 import com.jordanpaille.housing.coop.entity.CreatePerson;
 import com.jordanpaille.housing.coop.entity.DeletePerson;
+import com.jordanpaille.housing.coop.entity.ModifyPerson;
 import com.jordanpaille.housing.coop.services.person.PersonService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -10,6 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
@@ -42,9 +44,25 @@ public class PersonController {
     public ResponseEntity<Void> deletePerson(@RequestBody DeletePerson deletePerson) {
         String username = deletePerson.username().toLowerCase();
         log.info("Delete Person for user {}", username);
-        if (!personService.deletePerson(username)) {
-            return ResponseEntity.notFound().build();
+        if (personService.deletePerson(username)) {
+            return ResponseEntity.ok().build();
         }
-        return ResponseEntity.ok().build();
+        return ResponseEntity.notFound().build();
+    }
+
+    @PutMapping("/admin/person-modify")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> modifyPerson(@RequestBody ModifyPerson modifyPerson) {
+        ModifyPerson normalizedModifyPerson = new ModifyPerson(
+                modifyPerson.previousUsername().toLowerCase(),
+                modifyPerson.newUsername() == null ? null : modifyPerson.newUsername().toLowerCase(),
+                modifyPerson.newFirstName(),
+                modifyPerson.newLastName(),
+                modifyPerson.newPhone());
+        log.info("Modify Person {}", normalizedModifyPerson);
+        if (personService.modifyPerson(normalizedModifyPerson)) {
+            return ResponseEntity.ok().build();
+        }
+        return ResponseEntity.notFound().build();
     }
 }

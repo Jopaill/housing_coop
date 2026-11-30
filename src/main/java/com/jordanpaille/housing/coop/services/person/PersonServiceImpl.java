@@ -4,6 +4,7 @@ import com.jordanpaille.housing.coop.dao.authority.AuthorityDao;
 import com.jordanpaille.housing.coop.dao.person.PersonDao;
 import com.jordanpaille.housing.coop.dao.user.UserDao;
 import com.jordanpaille.housing.coop.entity.CreatePerson;
+import com.jordanpaille.housing.coop.entity.ModifyPerson;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -44,5 +45,22 @@ public class PersonServiceImpl implements PersonService {
     @Transactional
     public boolean deletePerson(String username) {
         return userDao.deleteUser(username) == 1;
+    }
+
+    @Override
+    @Transactional
+    public boolean modifyPerson(ModifyPerson modifyPerson) {
+        String previousUsername = modifyPerson.previousUsername();
+        String newUsername = modifyPerson.newUsername();
+
+        if (personDao.modifyPerson(modifyPerson) != 1) {
+            return false;
+        }
+
+        if (newUsername != null && !newUsername.equals(previousUsername)) {
+            return userDao.modifyUsername(previousUsername, newUsername) == 1;
+        }
+
+        return true;
     }
 }

@@ -52,4 +52,22 @@ public class UserDaoImpl implements UserDao {
         jdbc.update("DELETE FROM authorities WHERE username = :username", params);
         return jdbc.update("DELETE FROM users WHERE username = :username", params);
     }
+
+    @Override
+    public int modifyUsername(String previousUsername, String newUsername) {
+        MapSqlParameterSource params = new MapSqlParameterSource()
+                .addValue("previous_username", previousUsername)
+                .addValue("new_username", newUsername);
+
+        jdbc.update("""
+                INSERT INTO users (username, password, enabled)
+                SELECT :new_username, password, enabled
+                FROM users
+                WHERE username = :previous_username
+                """, params);
+        jdbc.update("UPDATE persons SET username = :new_username WHERE username = :previous_username", params);
+        jdbc.update("UPDATE authorities SET username = :new_username WHERE username = :previous_username", params);
+        jdbc.update("UPDATE password_reset_tokens SET username = :new_username WHERE username = :previous_username", params);
+        return jdbc.update("DELETE FROM users WHERE username = :previous_username", params);
+    }
 }

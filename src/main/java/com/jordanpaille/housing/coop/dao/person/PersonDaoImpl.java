@@ -1,6 +1,7 @@
 package com.jordanpaille.housing.coop.dao.person;
 
 import com.jordanpaille.housing.coop.entity.CreatePerson;
+import com.jordanpaille.housing.coop.entity.ModifyPerson;
 import com.jordanpaille.housing.coop.entity.PersonName;
 import lombok.AllArgsConstructor;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
@@ -63,6 +64,23 @@ public class PersonDaoImpl implements PersonDao {
                 .addValue("is_member", true)
                 .addValue("has_email", true);
 
+        return jdbc.update(sql, params);
+    }
+
+    @Override
+    public int modifyPerson(ModifyPerson modifyPerson) {
+        String sql = """
+                UPDATE persons
+                SET first_name = COALESCE(:first_name, first_name),
+                    last_name = COALESCE(:last_name, last_name),
+                    phone = COALESCE(:phone, phone)
+                WHERE username = :previous_username
+                """;
+        MapSqlParameterSource params = new MapSqlParameterSource()
+                .addValue("previous_username", modifyPerson.previousUsername())
+                .addValue("first_name", modifyPerson.newFirstName())
+                .addValue("last_name", modifyPerson.newLastName())
+                .addValue("phone", modifyPerson.newPhone());
         return jdbc.update(sql, params);
     }
 }
