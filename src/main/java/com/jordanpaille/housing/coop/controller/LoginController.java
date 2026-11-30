@@ -10,6 +10,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.oauth2.jwt.*;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -21,7 +22,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.io.IOException;
 import java.time.Instant;
-import java.util.List;
 
 @Slf4j
 @Controller
@@ -83,10 +83,9 @@ public class LoginController {
                 .issuedAt(now)
                 .expiresAt(now.plusSeconds(validityPeriodOfCookie))        // ToDo: Properly setup expiresAt here
                 .subject(auth.getName())
-//                .claim("scope", auth.getAuthorities().stream()
-//                        .map(GrantedAuthority::getAuthority)
-//                        .collect(Collectors.joining(" ")))           // ToDo: Properly setup the authorities here!
-                .claim("scope", List.of("Hello", "World"))
+                .claim("authorities", auth.getAuthorities().stream()
+                        .map(GrantedAuthority::getAuthority)
+                        .toList())
                 .build();
         String token = jwtEncoder.encode(JwtEncoderParameters.from(claims)).getTokenValue();
 

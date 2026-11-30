@@ -1,5 +1,6 @@
 package com.jordanpaille.housing.coop.dao.person;
 
+import com.jordanpaille.housing.coop.entity.CreatePerson;
 import com.jordanpaille.housing.coop.entity.PersonName;
 import lombok.AllArgsConstructor;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
@@ -44,5 +45,24 @@ public class PersonDaoImpl implements PersonDao {
 
             return Optional.of(personName);
         });
+    }
+
+    @Override
+    public int createPerson(CreatePerson createPerson) {
+        String sql = """
+                INSERT INTO persons
+                    (username, first_name, last_name, phone, is_member, has_email)
+                VALUES
+                   (:username, :first_name, :last_name, :phone, :is_member, :has_email)
+                """;
+        MapSqlParameterSource params = new MapSqlParameterSource()
+                .addValue("username", createPerson.username())
+                .addValue("first_name", createPerson.firstName())
+                .addValue("last_name", createPerson.lastName())
+                .addValue("phone", createPerson.phone())
+                .addValue("is_member", true)
+                .addValue("has_email", true);
+
+        return jdbc.update(sql, params);
     }
 }

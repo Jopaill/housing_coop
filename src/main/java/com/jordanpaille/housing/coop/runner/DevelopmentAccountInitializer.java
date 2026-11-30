@@ -39,6 +39,24 @@ public class DevelopmentAccountInitializer implements ApplicationRunner {
         }
 
         MapSqlParameterSource params = new MapSqlParameterSource("username", username);
+        jdbc.update("""
+                INSERT INTO authorities (username, authority)
+                SELECT :username, 'ROLE_ADMIN'
+                WHERE NOT EXISTS (
+                    SELECT 1 FROM authorities
+                    WHERE username = :username AND authority = 'ROLE_ADMIN'
+                )
+                """, params);
+
+        jdbc.update("""
+                INSERT INTO authorities (username, authority)
+                SELECT :username, 'ROLE_USER'
+                WHERE NOT EXISTS (
+                    SELECT 1 FROM authorities
+                    WHERE username = :username AND authority = 'ROLE_USER'
+                )
+                """, params);
+
         int updatedRows = jdbc.update("""
                 UPDATE persons
                 SET is_member = TRUE
