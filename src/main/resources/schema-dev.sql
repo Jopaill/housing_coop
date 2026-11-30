@@ -492,12 +492,6 @@ VALUES
     ((SELECT person_id FROM persons WHERE username = 'etienne.belanger39@exemple.dev'),  (SELECT admin_id FROM admins WHERE admin_name = 'Présidence'));
 
 
-
-
---------------------------------------------------------
-------------- Insertion Of Dummy Data ------------------
---------------------------------------------------------
-
 INSERT INTO person_committee
 (person_id, committee_id)
 VALUES
