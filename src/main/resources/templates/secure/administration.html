@@ -81,7 +81,66 @@
                         </table>
                     </div>
                 </section>
+
+                <section class="mx-auto mt-8 max-w-4xl rounded-3xl border-2 p-6">
+                    <h3 class="mb-4 text-2xl font-semibold">Emmenagement</h3>
+                    <p id="move-into-apartment-status" class="mb-4" role="status" aria-live="polite" hidden></p>
+                    <div class="overflow-x-auto">
+                        <table class="w-full border-collapse text-left">
+                            <thead>
+                                <tr class="border-b-2">
+                                    <th scope="col" class="p-1">Adresse</th>
+                                    <th scope="col" class="p-1"><span class="sr-only">Action</span></th>
+                                </tr>
+                            </thead>
+                            <tbody id="empty-apartment-list">
+                                <tr th:each="apartment : ${emptyApartments}"
+                                    class="border-b"
+                                    data-empty-apartment-row
+                                    th:attr="data-apartment-id=${apartment.apartmentId},data-civic-number=${apartment.civicNumber}">
+                                    <td class="p-1" th:text="${apartment.civicNumber}"></td>
+                                    <td class="p-1 text-right">
+                                        <button type="button" class="select-member-for-apartment rounded-lg border px-3 py-2"
+                                                th:disabled="${#lists.isEmpty(membersWithoutApartment)}">
+                                            Choisir un membre
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr id="empty-apartment-empty" th:if="${#lists.isEmpty(emptyApartments)}">
+                                    <td colspan="2" class="p-3 text-center">Aucun appartement vide.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p th:if="${#lists.isEmpty(membersWithoutApartment)}" class="mt-3 text-center">
+                        Aucun membre sans appartement à reloger.
+                    </p>
+                </section>
             </section>
         </main>
+
+        <dialog id="move-into-apartment-dialog" class="announcement-dialog" aria-label="Choisir un membre">
+            <form id="move-into-apartment-form" class="space-y-4">
+                <h3 class="text-xl font-semibold">Choisir un membre pour l'appartement <span id="move-into-apartment-address"></span></h3>
+                <div class="space-y-1">
+                    <label for="move-into-apartment-member" class="block">Membre</label>
+                    <select id="move-into-apartment-member" class="w-full rounded-lg border-2 bg-white px-3 py-2" required>
+                        <option value="" selected disabled>Choisir un membre</option>
+                        <option th:each="member : ${membersWithoutApartment}"
+                                th:value="${member.personId}"
+                                th:text="|${member.firstName} ${member.lastName}|"></option>
+                    </select>
+                </div>
+                <p id="move-into-apartment-dialog-status" role="alert" hidden></p>
+                <div class="flex gap-2">
+                    <button id="move-into-apartment-submit" type="submit" class="rounded-lg border px-3 py-2">
+                        Emménager
+                    </button>
+                    <button id="move-into-apartment-cancel" type="button" class="rounded-lg border px-3 py-2">
+                        Annuler
+                    </button>
+                </div>
+            </form>
+        </dialog>
     </body>
 </html>

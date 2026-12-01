@@ -1,6 +1,7 @@
 package com.jordanpaille.housing.coop.controller;
 
 import com.jordanpaille.housing.coop.services.announcement.AnnouncementService;
+import com.jordanpaille.housing.coop.services.apartment.ApartmentService;
 import com.jordanpaille.housing.coop.services.memberlist.MemberListService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -26,6 +27,7 @@ public class MainPageController {
 
     private final MemberListService memberListService;
     private final AnnouncementService announcementService;
+    private final ApartmentService apartmentService;
 
     @GetMapping("/")
     public String root() {
@@ -157,6 +159,8 @@ public class MainPageController {
         model.addAttribute("members", memberListService.getMemberList().stream()
                 .filter(member -> member.apartmentId() != null)
                 .toList());
+        model.addAttribute("emptyApartments", apartmentService.getEmptyApartments());
+        model.addAttribute("membersWithoutApartment", memberListService.getMembersWithoutApartment());
         return "secure/administration";
     }
 
