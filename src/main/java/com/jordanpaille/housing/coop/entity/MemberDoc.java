@@ -8,6 +8,8 @@ import java.util.*;
 @Builder
 @Slf4j
 public record MemberDoc(
+        Long personId,
+        Long apartmentId,
         String civicNumber,
         String firstName,
         String lastName,

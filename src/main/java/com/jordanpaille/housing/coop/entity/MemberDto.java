@@ -4,6 +4,8 @@ import lombok.Builder;
 
 @Builder
 public record MemberDto(
+        Long personId,
+        Long apartmentId,
         String civicNumber,
         String firstName,
         String lastName,

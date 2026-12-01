@@ -42,6 +42,8 @@ public class MemberDtoTransformer {
 
     private MemberDoc createMemberDoc(MemberDto memberDto) {
         return MemberDoc.builder()
+                .personId(memberDto.personId())
+                .apartmentId(memberDto.apartmentId())
                 .civicNumber(memberDto.civicNumber())
                 .firstName(memberDto.firstName())
                 .lastName(memberDto.lastName())

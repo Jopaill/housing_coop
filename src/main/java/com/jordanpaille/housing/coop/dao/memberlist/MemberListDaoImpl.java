@@ -17,6 +17,8 @@ public class MemberListDaoImpl implements MemberListDao {
     public List<MemberDto> getMemberList() {
         String sql = """
                 SELECT
+                    p.person_id,
+                    a.apartment_id,
                     a.civic_number,
                     p.first_name,
                     p.last_name,
@@ -47,6 +49,8 @@ public class MemberListDaoImpl implements MemberListDao {
 
             while (rs.next()) {
                 MemberDto memberDto = MemberDto.builder()
+                        .personId(rs.getObject("person_id", Long.class))
+                        .apartmentId(rs.getObject("apartment_id", Long.class))
                         .civicNumber(rs.getString("civic_number"))
                         .firstName(rs.getString("first_name"))
                         .lastName(rs.getString("last_name"))
@@ -69,6 +73,8 @@ public class MemberListDaoImpl implements MemberListDao {
     public List<MemberDto> getMembersWithoutApartment() {
         String sql = """
                 SELECT
+                    p.person_id,
+                    CAST(NULL AS BIGINT) AS apartment_id,
                     CAST(NULL AS VARCHAR(8)) AS civic_number,
                     p.first_name,
                     p.last_name,
@@ -91,6 +97,8 @@ public class MemberListDaoImpl implements MemberListDao {
 
             while (rs.next()) {
                 MemberDto memberDto = MemberDto.builder()
+                        .personId(rs.getObject("person_id", Long.class))
+                        .apartmentId(rs.getObject("apartment_id", Long.class))
                         .civicNumber(rs.getString("civic_number"))
                         .firstName(rs.getString("first_name"))
                         .lastName(rs.getString("last_name"))
