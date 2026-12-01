@@ -152,8 +152,11 @@ public class MainPageController {
 
     @GetMapping("/administration")
     @PreAuthorize("hasRole('ADMIN')")
-    public String administration(Authentication authentication) {
+    public String administration(Model model, Authentication authentication) {
         log.info("PageAccess: '/administration' for '{}'", authentication.getName());
+        model.addAttribute("members", memberListService.getMemberList().stream()
+                .filter(member -> member.apartmentId() != null)
+                .toList());
         return "secure/administration";
     }
 

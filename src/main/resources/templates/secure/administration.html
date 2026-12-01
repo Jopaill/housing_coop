@@ -40,10 +40,46 @@
                                    class="w-full rounded-lg border-2 bg-white px-3 py-2" />
                         </div>
                         <p id="create-member-status" role="status" aria-live="polite" hidden></p>
-                        <button id="create-member-submit" type="submit" class="rounded-lg border-2 px-4 py-2">
+                        <button id="create-member-submit" type="submit" class="rounded-lg border px-3 py-2">
                             Créer le membre
                         </button>
                     </form>
+                </section>
+
+                <section class="mx-auto mt-8 max-w-4xl rounded-3xl border-2 p-6">
+                    <h3 class="mb-4 text-2xl font-semibold">Déménagement</h3>
+                    <p id="move-member-status" class="mb-4" role="status" aria-live="polite" hidden></p>
+                    <div class="overflow-x-auto">
+                        <table class="w-full border-collapse text-left">
+                            <thead>
+                                <tr class="border-b-2">
+                                    <th scope="col" class="p-1">Adresse</th>
+                                    <th scope="col" class="p-1">Nom</th>
+                                    <th scope="col" class="p-1"><span class="sr-only">Action</span></th>
+                                </tr>
+                            </thead>
+                            <tbody id="move-member-list">
+                                <tr th:each="member : ${members}"
+                                    class="border-b"
+                                    data-move-member-row
+                                    th:attr="data-person-id=${member.personId},data-apartment-id=${member.apartmentId}">
+                                    <td class="p-1" th:text="${member.civicNumber}"></td>
+                                    <td class="p-1">
+                                        <span th:if="${member.personId == null}">Vide / Rénovation</span>
+                                        <span th:unless="${member.personId == null}" th:text="|${member.firstName} ${member.lastName}|"></span>
+                                    </td>
+                                    <td class="p-1">
+                                        <button th:if="${member.personId != null}" type="button" class="move-member-button flex-none rounded-lg border p-2" aria-label="Déménagement" title="Déménagement">
+                                            Déménagement
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr id="move-member-empty" hidden>
+                                    <td colspan="3" class="p-3 text-center">Aucun déménagement à effectuer.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </section>
             </section>
         </main>
