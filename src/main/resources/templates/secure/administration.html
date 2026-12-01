@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Administration | Coopérative d'habitation</title>
+        <link rel="stylesheet" th:href="@{/css/app.min.css}" />
+        <script th:src="@{/js/navigation.js}" defer></script>
+        <script th:src="@{/js/administration.js}" defer></script>
+    </head>
+    <body>
+        <header th:replace="~{fragments/shared :: siteHeader}"></header>
+
+        <main class="relative flex">
+            <div th:replace="~{fragments/shared :: mainNavigation}"></div>
+
+            <section class="mt-8 flex-auto px-4">
+                <h2 class="mb-6 text-center font-serif text-3xl font-semibold italic">Administration</h2>
+                <section class="mx-auto max-w-xl rounded-3xl border-2 p-6">
+                    <h3 class="mb-4 text-2xl font-semibold">Créer un membre</h3>
+                    <form id="create-member-form" class="space-y-4">
+                        <div class="space-y-1">
+                            <label for="member-username" class="block">Identifiant (courriel)</label>
+                            <input id="member-username" name="username" type="email" autocomplete="email" required
+                                   class="w-full rounded-lg border-2 bg-white px-3 py-2" />
+                        </div>
+                        <div class="space-y-1">
+                            <label for="member-first-name" class="block">Prénom</label>
+                            <input id="member-first-name" name="firstName" type="text" autocomplete="given-name" required
+                                   class="w-full rounded-lg border-2 bg-white px-3 py-2" />
+                        </div>
+                        <div class="space-y-1">
+                            <label for="member-last-name" class="block">Nom</label>
+                            <input id="member-last-name" name="lastName" type="text" autocomplete="family-name" required
+                                   class="w-full rounded-lg border-2 bg-white px-3 py-2" />
+                        </div>
+                        <div class="space-y-1">
+                            <label for="member-phone" class="block">Téléphone</label>
+                            <input id="member-phone" name="phone" type="tel" autocomplete="tel" required
+                                   class="w-full rounded-lg border-2 bg-white px-3 py-2" />
+                        </div>
+                        <p id="create-member-status" role="status" aria-live="polite" hidden></p>
+                        <button id="create-member-submit" type="submit" class="rounded-lg border-2 px-4 py-2">
+                            Créer le membre
+                        </button>
+                    </form>
+                </section>
+            </section>
+        </main>
+    </body>
+</html>

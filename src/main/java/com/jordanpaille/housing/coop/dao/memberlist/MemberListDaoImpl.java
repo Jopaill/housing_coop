@@ -21,13 +21,13 @@ public class MemberListDaoImpl implements MemberListDao {
                     p.first_name,
                     p.last_name,
                     p.phone,
-                    p.username AS "EMAIL",
+                    p.username AS "email",
                     p.is_member,
                     p.has_email,
                     admin.admin_name,
                     c.committee_name,
                     r.responsibility_name,
-                    c2.committee_name AS "RESPONSIBILITY_COMMITTEE"
+                    c2.committee_name AS "responsibility_committee"
                 FROM
                     apartments a
                     LEFT JOIN person_apartment pa ON a.apartment_id = pa.apartment_id
@@ -51,13 +51,53 @@ public class MemberListDaoImpl implements MemberListDao {
                         .firstName(rs.getString("first_name"))
                         .lastName(rs.getString("last_name"))
                         .phone(rs.getString("phone"))
-                        .email(rs.getString("EMAIL"))
+                        .email(rs.getString("email"))
                         .isMember(rs.getBoolean("is_member")) // Note: getBoolean results to 'false' when value is null (see getBoolean() docs)
                         .hasEmail(rs.getBoolean("has_email")) // Note: getBoolean results to 'false' when value is null (see getBoolean() docs)
                         .adminName(rs.getString("admin_name"))
                         .committee(rs.getString("committee_name"))
                         .responsibility(rs.getString("responsibility_name"))
-                        .responsibilityCommittee(rs.getString("RESPONSIBILITY_COMMITTEE"))
+                        .responsibilityCommittee(rs.getString("responsibility_committee"))
+                        .build();
+                memberListToReturn.add(memberDto);
+            }
+            return memberListToReturn;
+        });
+    }
+
+    @Override
+    public List<MemberDto> getMembersWithoutApartment() {
+        String sql = """
+                SELECT
+                    CAST(NULL AS VARCHAR(8)) AS civic_number,
+                    p.first_name,
+                    p.last_name,
+                    p.phone,
+                    p.username AS "email",
+                    p.is_member,
+                    p.has_email
+                FROM persons p
+                WHERE p.is_member = TRUE
+                  AND NOT EXISTS (
+                      SELECT 1
+                      FROM person_apartment pa
+                      WHERE pa.person_id = p.person_id
+                  )
+                ORDER BY p.last_name, p.first_name
+                """;
+
+        return jdbc.query(sql, rs -> {
+            List<MemberDto> memberListToReturn = new ArrayList<>();
+
+            while (rs.next()) {
+                MemberDto memberDto = MemberDto.builder()
+                        .civicNumber(rs.getString("civic_number"))
+                        .firstName(rs.getString("first_name"))
+                        .lastName(rs.getString("last_name"))
+                        .phone(rs.getString("phone"))
+                        .email(rs.getString("email"))
+                        .isMember(rs.getBoolean("is_member"))
+                        .hasEmail(rs.getBoolean("has_email"))
                         .build();
                 memberListToReturn.add(memberDto);
             }

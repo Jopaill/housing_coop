@@ -15,18 +15,7 @@ public class MemberDtoTransformer {
 
             MemberDoc currentMemberDoc = civicNumberToEntityMap.computeIfAbsent(
                     memberDto.civicNumber(),
-                    civicNumber -> MemberDoc.builder()
-                            .civicNumber(civicNumber)
-                            .firstName(memberDto.firstName())
-                            .lastName(memberDto.lastName())
-                            .phone(memberDto.phone())
-                            .email(memberDto.email())
-                            .isMember(memberDto.isMember())
-                            .hasEmail(memberDto.hasEmail())
-                            .isEmpty(null == memberDto.firstName()) // When an apartment is empty, the `LEFT JOIN person` results in `FIRST_NAME = NULL`
-                            .admin(memberDto.adminName())
-                            .committeeResponsibilityMap(new HashMap<>())
-                            .build()
+                    ignored -> createMemberDoc(memberDto)
             );
 
             currentMemberDoc.addCommitteeIfNotNullAndNotAlreadyPresent(memberDto.committee());
@@ -34,5 +23,35 @@ public class MemberDtoTransformer {
         }
 
         return new ArrayList<>(civicNumberToEntityMap.values());
+    }
+
+    List<MemberDoc> transformMemberDtoListWithoutApartment(List<MemberDto> memberDtoList) {
+        List<MemberDoc> members = new ArrayList<>();
+
+        for (MemberDto memberDto : memberDtoList) {
+            MemberDoc memberDoc = createMemberDoc(memberDto);
+            memberDoc.addCommitteeIfNotNullAndNotAlreadyPresent(memberDto.committee());
+            memberDoc.addResponsibilityIfNotNullAndNotAlreadyPresent(
+                    memberDto.responsibility(),
+                    memberDto.responsibilityCommittee());
+            members.add(memberDoc);
+        }
+
+        return members;
+    }
+
+    private MemberDoc createMemberDoc(MemberDto memberDto) {
+        return MemberDoc.builder()
+                .civicNumber(memberDto.civicNumber())
+                .firstName(memberDto.firstName())
+                .lastName(memberDto.lastName())
+                .phone(memberDto.phone())
+                .email(memberDto.email())
+                .isMember(memberDto.isMember())
+                .hasEmail(memberDto.hasEmail())
+                .isEmpty(null == memberDto.firstName()) // Empty apartments have no joined person.
+                .admin(memberDto.adminName())
+                .committeeResponsibilityMap(new HashMap<>())
+                .build();
     }
 }

@@ -7,4 +7,6 @@ import java.util.List;
 public interface MemberListDao {
 
     List<MemberDto> getMemberList();
+
+    List<MemberDto> getMembersWithoutApartment();
 }

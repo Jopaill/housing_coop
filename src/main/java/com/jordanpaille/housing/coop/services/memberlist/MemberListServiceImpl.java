@@ -27,4 +27,12 @@ public class MemberListServiceImpl implements MemberListService {
 
         return toReturn;
     }
+
+    @Override
+    public List<MemberDoc> getMembersWithoutApartment() {
+        List<MemberDto> rawMemberList = memberListDao.getMembersWithoutApartment();
+        List<MemberDoc> members = memberDtoTransformer.transformMemberDtoListWithoutApartment(rawMemberList);
+        log.debug("MemberListServiceImpl getMembersWithoutApartment: rawMemberList={}", rawMemberList);
+        return members;
+    }
 }
