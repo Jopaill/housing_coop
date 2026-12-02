@@ -1,5 +1,6 @@
 package com.jordanpaille.housing.coop.dao.memberlist;
 
+import com.jordanpaille.housing.coop.entity.CommitteeWithMembersDto;
 import com.jordanpaille.housing.coop.entity.MemberDto;
 import lombok.AllArgsConstructor;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -110,6 +111,69 @@ public class MemberListDaoImpl implements MemberListDao {
                 memberListToReturn.add(memberDto);
             }
             return memberListToReturn;
+        });
+    }
+
+    @Override
+    public List<CommitteeWithMembersDto> getCommitteeWithMembers() {
+        String sql = """
+                (
+                    SELECT
+                        c.committee_id,
+                        c.committee_name,
+                        p.person_id,
+                        p.first_name,
+                        p.last_name,
+                        r.responsibility_id,
+                        r.responsibility_name,
+                        a.admin_name
+                    FROM
+                        committees c
+                        JOIN person_committee pc on c.committee_id = pc.committee_id
+                        JOIN persons p on pc.person_id = p.person_id
+                        LEFT JOIN person_responsibility pr on p.person_id = pr.person_id
+                        LEFT JOIN responsibilities r on pr.responsibility_id = r.responsibility_id AND r.committee_id = c.committee_id
+                        LEFT JOIN admin_person ap on p.person_id = ap.person_id
+                        LEFT JOIN admins a on ap.admin_id = a.admin_id
+                )
+                UNION
+                (
+                    SELECT
+                        c.committee_id,
+                        c.committee_name,
+                        p.person_id,
+                        p.first_name,
+                        p.last_name,
+                        r.responsibility_id,
+                        r.responsibility_name,
+                        a.admin_name
+                    FROM
+                        committees c
+                        JOIN responsibilities r on c.committee_id = r.committee_id
+                        JOIN person_responsibility pr on r.responsibility_id = pr.responsibility_id
+                        JOIN persons p ON pr.person_id = p.person_id
+                        LEFT JOIN admin_person ap on p.person_id = ap.person_id
+                        LEFT JOIN admins a on ap.admin_id = a.admin_id
+                )
+                """;
+
+        return jdbc.query(sql, rs -> {
+            List<CommitteeWithMembersDto> committeeWithMembers = new ArrayList<>();
+
+            while (rs.next()) {
+                CommitteeWithMembersDto committeeMember = CommitteeWithMembersDto.builder()
+                        .committeeId(rs.getLong("committee_id"))
+                        .committeeName(rs.getString("committee_name"))
+                        .personId(rs.getLong("person_id"))
+                        .firstName(rs.getString("first_name"))
+                        .lastName(rs.getString("last_name"))
+                        .responsibilityId(rs.getObject("responsibility_id", Long.class))
+                        .responsibilityName(rs.getString("responsibility_name"))
+                        .adminName(rs.getString("admin_name"))
+                        .build();
+                committeeWithMembers.add(committeeMember);
+            }
+            return committeeWithMembers;
         });
     }
 }

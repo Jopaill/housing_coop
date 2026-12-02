@@ -1,6 +1,8 @@
 package com.jordanpaille.housing.coop.services.memberlist;
 
 import com.jordanpaille.housing.coop.dao.memberlist.MemberListDao;
+import com.jordanpaille.housing.coop.entity.CommitteeWithMembersDoc;
+import com.jordanpaille.housing.coop.entity.CommitteeWithMembersDto;
 import com.jordanpaille.housing.coop.entity.MemberDoc;
 import com.jordanpaille.housing.coop.entity.MemberDto;
 import lombok.AllArgsConstructor;
@@ -16,6 +18,7 @@ public class MemberListServiceImpl implements MemberListService {
 
     private final MemberListDao memberListDao;
     private final MemberDtoTransformer memberDtoTransformer;
+    private final CommitteeMemberTransformer committeeMemberTransformer;
 
     @Override
     public List<MemberDoc> getMemberList() {
@@ -34,5 +37,17 @@ public class MemberListServiceImpl implements MemberListService {
         List<MemberDoc> members = memberDtoTransformer.transformMemberDtoListWithoutApartment(rawMemberList);
         log.debug("MemberListServiceImpl getMembersWithoutApartment: rawMemberList={}", rawMemberList);
         return members;
+    }
+
+    @Override
+    public List<CommitteeWithMembersDoc> getCommitteeWithMembers() {
+
+        List<CommitteeWithMembersDto> rawCommitteeMemberList = memberListDao.getCommitteeWithMembers();
+        log.debug("CommitteeWithMembersDoc getCommitteeWithMembers: rawCommitteeMemberList={}", rawCommitteeMemberList);
+
+        List<CommitteeWithMembersDoc> committeeWithMembersDocs = committeeMemberTransformer.transformCommitteeMemberList(rawCommitteeMemberList);
+        log.debug("CommitteeWithMembersDoc getCommitteeWithMembers: committeeWithMembersDocs={}", committeeWithMembersDocs);
+
+        return committeeWithMembersDocs;
     }
 }
