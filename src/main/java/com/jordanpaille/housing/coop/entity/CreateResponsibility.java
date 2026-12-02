@@ -6,5 +6,8 @@ public record CreateResponsibility(String responsibilityName, String committeeNa
         if (responsibilityName == null || committeeName == null) {
             throw new IllegalArgumentException("Responsibility name and committee name are required");
         }
+        if (responsibilityName.length() > 25) {
+            throw new IllegalArgumentException("Responsibility name must be 25 characters or fewer");
+        }
     }
 }

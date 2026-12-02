@@ -117,7 +117,9 @@ button:hover,
 
 #clear-selected-members,
 #close-announcement-dialog,
-#move-member-list .move-member-button {
+#move-member-list .move-member-button,
+#member-committee-list .committee-membership-action,
+#member-responsibility-list .responsibility-membership-action {
     background-color: #fee2e2;
     border-color: #fecaca;
     color: #ef4444;
@@ -125,14 +127,19 @@ button:hover,
 
 #clear-selected-members:hover,
 #close-announcement-dialog:hover,
-#move-member-list .move-member-button:hover {
+#move-member-list .move-member-button:hover,
+#member-committee-list .committee-membership-action:hover,
+#member-responsibility-list .responsibility-membership-action:hover {
     background-color: #fecaca;
     color: #b91c1c;
 }
 
 #copy-selected-emails,
 #announcement-publish-button,
-#create-member-submit {
+#create-member-submit,
+.select-member-for-apartment,
+#move-into-apartment-submit,
+.coop-green-button {
     background-color: var(--coop-green-100);
     border-color: var(--coop-green-300);
     color: var(--coop-green-700);
@@ -140,7 +147,10 @@ button:hover,
 
 #copy-selected-emails:hover,
 #announcement-publish-button:hover,
-#create-member-submit:hover {
+#create-member-submit:hover,
+.select-member-for-apartment:hover,
+#move-into-apartment-submit:hover,
+.coop-green-button:hover {
     background-color: var(--coop-green-200);
 }
 

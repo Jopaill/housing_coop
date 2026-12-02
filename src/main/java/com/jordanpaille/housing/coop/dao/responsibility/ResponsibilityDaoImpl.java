@@ -14,8 +14,11 @@ public class ResponsibilityDaoImpl implements ResponsibilityDao {
     @Override
     public int createResponsibility(String responsibilityName, String committeeName) {
         String sql = """
-                INSERT INTO responsibilities (responsibility_name, committee_id)
-                SELECT :responsibility_name, committee_id
+                INSERT INTO responsibilities
+                    (responsibility_name, committee_id)
+                SELECT
+                    :responsibility_name,
+                    committee_id
                 FROM committees
                 WHERE committee_name = :committee_name
                 """;

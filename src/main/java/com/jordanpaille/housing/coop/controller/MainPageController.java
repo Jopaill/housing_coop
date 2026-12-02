@@ -2,6 +2,7 @@ package com.jordanpaille.housing.coop.controller;
 
 import com.jordanpaille.housing.coop.services.announcement.AnnouncementService;
 import com.jordanpaille.housing.coop.services.apartment.ApartmentService;
+import com.jordanpaille.housing.coop.entity.MemberDoc;
 import com.jordanpaille.housing.coop.services.memberlist.MemberListService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -19,6 +20,11 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 @AllArgsConstructor
 @Slf4j
@@ -156,12 +162,25 @@ public class MainPageController {
     @PreAuthorize("hasRole('ADMIN')")
     public String administration(Model model, Authentication authentication) {
         log.info("PageAccess: '/administration' for '{}'", authentication.getName());
-        model.addAttribute("members", memberListService.getMemberList().stream()
+        List<MemberDoc> apartmentMembers = memberListService.getMemberList();
+        List<MemberDoc> membersWithoutApartment = memberListService.getMembersWithoutApartment();
+        model.addAttribute("members", apartmentMembers.stream()
                 .filter(member -> member.apartmentId() != null)
                 .toList());
         model.addAttribute("emptyApartments", apartmentService.getEmptyApartments());
-        model.addAttribute("membersWithoutApartment", memberListService.getMembersWithoutApartment());
+        model.addAttribute("membersWithoutApartment", membersWithoutApartment);
+        model.addAttribute("memberOptions", uniqueMembers(apartmentMembers));
         return "secure/administration";
+    }
+
+    private List<MemberDoc> uniqueMembers(List<MemberDoc> apartmentMembers) {
+        Map<Long, MemberDoc> membersById = new LinkedHashMap<>();
+        apartmentMembers.stream()
+                .filter(member -> member.personId() != null
+                        && member.apartmentId() != null
+                        && member.isMember())
+                .forEach(member -> membersById.putIfAbsent(member.personId(), member));
+        return new ArrayList<>(membersById.values());
     }
 
     private String truncate(String value, int maximumLength) {

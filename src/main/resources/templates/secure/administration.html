@@ -116,6 +116,89 @@
                         Aucun membre sans appartement à reloger.
                     </p>
                 </section>
+
+                <section class="mx-auto mt-8 max-w-xl rounded-3xl border-2 p-6">
+                    <h3 class="mb-4 text-2xl font-semibold">Créer une responsabilité</h3>
+                    <form id="create-responsibility-form" class="space-y-4">
+                        <div class="space-y-1">
+                            <label for="responsibility-name" class="block">Nom de la responsabilité</label>
+                            <input id="responsibility-name" name="responsibilityName" type="text" maxlength="25" required
+                                   aria-describedby="responsibility-name-help"
+                                   class="w-full rounded-lg border-2 bg-white px-3 py-2" />
+                            <p id="responsibility-name-help" class="text-sm text-gray-600">25 caractères maximum.</p>
+                        </div>
+                        <div class="space-y-1">
+                            <label for="responsibility-committee" class="block">Comité</label>
+                            <select id="responsibility-committee" name="committeeName" required
+                                    class="w-full rounded-lg border-2 bg-white px-3 py-2">
+                                <option value="" selected disabled>Chargement des comités...</option>
+                            </select>
+                        </div>
+                        <p id="create-responsibility-status" role="status" aria-live="polite" hidden></p>
+                        <button id="create-responsibility-submit" type="submit" class="coop-green-button rounded-lg border px-3 py-2" disabled>
+                            Créer la responsabilité
+                        </button>
+                    </form>
+                </section>
+
+                <section class="mx-auto mt-8 max-w-4xl rounded-3xl border-2 p-6">
+                    <h3 class="mb-4 text-2xl font-semibold">Comités d'un membre</h3>
+                    <div class="mx-auto max-w-xl space-y-2">
+                        <label for="committee-member-select" class="block">Membre</label>
+                        <select id="committee-member-select" class="w-full rounded-lg border-2 bg-white px-3 py-2"
+                                th:disabled="${#lists.isEmpty(memberOptions)}">
+                            <option value="" selected disabled>Choisir un membre</option>
+                            <option th:each="member : ${memberOptions}"
+                                    th:value="${member.personId}"
+                                    th:text="|${member.firstName} ${member.lastName}|"></option>
+                        </select>
+                        <p th:if="${#lists.isEmpty(memberOptions)}" class="text-sm text-gray-600">
+                            Aucun membre disponible.
+                        </p>
+                    </div>
+                    <p id="member-committees-status" class="mt-4 text-center" role="status" aria-live="polite" hidden></p>
+                    <section id="member-committees-panel" class="mx-auto mt-6 max-w-2xl" hidden>
+                        <h4 id="member-committees-heading" class="mb-2 text-xl font-semibold"></h4>
+                        <ul id="member-committee-list" class="divide-y"></ul>
+                        <div class="mt-4 flex items-center gap-2">
+                            <label for="available-committee-select" class="sr-only">Ajouter un comité</label>
+                            <select id="available-committee-select" class="min-w-0 flex-1 rounded-lg border-2 bg-white px-3 py-2" disabled>
+                                <option value="" selected disabled>Choisir un comité à ajouter</option>
+                            </select>
+                            <button id="add-member-committee-submit" type="button" class="coop-green-button flex-none whitespace-nowrap rounded-lg border px-3 py-2" disabled>
+                                Ajouter un comité
+                            </button>
+                        </div>
+                    </section>
+                </section>
+
+                <section class="mx-auto mt-8 max-w-4xl rounded-3xl border-2 p-6">
+                    <h3 class="mb-4 text-2xl font-semibold">Responsabilités d'un membre</h3>
+                    <div class="mx-auto max-w-xl space-y-2">
+                        <label for="responsibility-member-select" class="block">Membre</label>
+                        <select id="responsibility-member-select" class="w-full rounded-lg border-2 bg-white px-3 py-2"
+                                th:disabled="${#lists.isEmpty(memberOptions)}">
+                            <option value="" selected disabled>Choisir un membre</option>
+                            <option th:each="member : ${memberOptions}"
+                                    th:value="${member.personId}"
+                                    th:text="|${member.firstName} ${member.lastName}|"></option>
+                        </select>
+                    </div>
+                    <p id="member-responsibilities-status" class="mt-4 text-center" role="status" aria-live="polite" hidden></p>
+                    <section id="member-responsibilities-panel" class="mx-auto mt-6 max-w-2xl" hidden>
+                        <h4 id="member-responsibilities-heading" class="mb-2 text-xl font-semibold"></h4>
+                        <ul id="member-responsibility-list" class="divide-y"></ul>
+                        <div class="mt-4 flex items-center gap-2">
+                            <label for="available-responsibility-select" class="sr-only">Ajouter une responsabilité</label>
+                            <select id="available-responsibility-select" class="min-w-0 flex-1 rounded-lg border-2 bg-white px-3 py-2" disabled>
+                                <option value="" selected disabled>Choisir une responsabilité à ajouter</option>
+                            </select>
+                            <button id="add-member-responsibility-submit" type="button" class="coop-green-button flex-none whitespace-nowrap rounded-lg border px-3 py-2" disabled>
+                                Ajouter une responsabilité
+                            </button>
+                        </div>
+                    </section>
+                </section>
             </section>
         </main>
 

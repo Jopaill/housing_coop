@@ -1,6 +1,24 @@
 const createMemberForm = document.getElementById("create-member-form");
 const createMemberStatus = document.getElementById("create-member-status");
 const createMemberSubmit = document.getElementById("create-member-submit");
+const createResponsibilityForm = document.getElementById("create-responsibility-form");
+const responsibilityCommittee = document.getElementById("responsibility-committee");
+const createResponsibilityStatus = document.getElementById("create-responsibility-status");
+const createResponsibilitySubmit = document.getElementById("create-responsibility-submit");
+const committeeMemberSelect = document.getElementById("committee-member-select");
+const memberCommitteesStatus = document.getElementById("member-committees-status");
+const memberCommitteesPanel = document.getElementById("member-committees-panel");
+const memberCommitteesHeading = document.getElementById("member-committees-heading");
+const memberCommitteeList = document.getElementById("member-committee-list");
+const availableCommitteeSelect = document.getElementById("available-committee-select");
+const addMemberCommitteeSubmit = document.getElementById("add-member-committee-submit");
+const responsibilityMemberSelect = document.getElementById("responsibility-member-select");
+const memberResponsibilitiesStatus = document.getElementById("member-responsibilities-status");
+const memberResponsibilitiesPanel = document.getElementById("member-responsibilities-panel");
+const memberResponsibilitiesHeading = document.getElementById("member-responsibilities-heading");
+const memberResponsibilityList = document.getElementById("member-responsibility-list");
+const availableResponsibilitySelect = document.getElementById("available-responsibility-select");
+const addMemberResponsibilitySubmit = document.getElementById("add-member-responsibility-submit");
 const moveMemberList = document.getElementById("move-member-list");
 const moveMemberStatus = document.getElementById("move-member-status");
 const moveMemberEmpty = document.getElementById("move-member-empty");
@@ -53,6 +71,85 @@ createMemberForm.addEventListener("submit", async (event) => {
         createMemberSubmit.disabled = false;
     }
 });
+
+const loadCommittees = async () => {
+    try {
+        const response = await fetch("/admin/committees");
+        if (!response.ok) {
+            responsibilityCommittee.options[0].textContent = "Impossible de charger les comités.";
+            createResponsibilityStatus.textContent = response.status === 403
+                ? "Vous n'avez pas l'autorisation de consulter les comités."
+                : "Impossible de charger les comités.";
+            createResponsibilityStatus.hidden = false;
+            return;
+        }
+
+        const committees = await response.json();
+        responsibilityCommittee.replaceChildren();
+
+        if (committees.length === 0) {
+            responsibilityCommittee.add(new Option("Aucun comité disponible", ""));
+            createResponsibilityStatus.textContent = "Aucun comité disponible.";
+            createResponsibilityStatus.hidden = false;
+            return;
+        }
+
+        responsibilityCommittee.add(new Option("Choisir un comité", ""));
+        committees.forEach((committee) => {
+            responsibilityCommittee.add(new Option(committee.committeeName, committee.committeeName));
+        });
+        createResponsibilitySubmit.disabled = false;
+    } catch {
+        responsibilityCommittee.options[0].textContent = "Impossible de charger les comités.";
+        createResponsibilityStatus.textContent = "Une erreur de connexion a empêché le chargement des comités.";
+        createResponsibilityStatus.hidden = false;
+    }
+};
+
+createResponsibilityForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    createResponsibilityStatus.hidden = true;
+    createResponsibilitySubmit.disabled = true;
+
+    const formData = new FormData(createResponsibilityForm);
+    const responsibility = {
+        responsibilityName: formData.get("responsibilityName"),
+        committeeName: formData.get("committeeName")
+    };
+
+    try {
+        const response = await fetch("/admin/responsibility-create", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(responsibility)
+        });
+
+        if (!response.ok) {
+            if (response.status === 403) {
+                createResponsibilityStatus.textContent = "Vous n'avez pas l'autorisation de créer une responsabilité.";
+            } else if (response.status === 404) {
+                createResponsibilityStatus.textContent = "Le comité sélectionné n'existe plus.";
+            } else if (response.status === 400) {
+                createResponsibilityStatus.textContent = "Le nom de la responsabilité doit contenir au maximum 25 caractères.";
+            } else {
+                createResponsibilityStatus.textContent = "Impossible de créer la responsabilité. Veuillez réessayer.";
+            }
+            createResponsibilityStatus.hidden = false;
+            return;
+        }
+
+        createResponsibilityStatus.textContent = "La responsabilité a été créée.";
+        createResponsibilityStatus.hidden = false;
+        createResponsibilityForm.reset();
+    } catch {
+        createResponsibilityStatus.textContent = "Une erreur de connexion a empêché la création de la responsabilité.";
+        createResponsibilityStatus.hidden = false;
+    } finally {
+        createResponsibilitySubmit.disabled = responsibilityCommittee.options.length < 2;
+    }
+});
+
+loadCommittees();
 
 const updateMoveMemberEmptyState = () => {
     moveMemberEmpty.hidden = moveMemberList.querySelector("[data-move-member-row]") !== null;
@@ -163,4 +260,334 @@ moveIntoApartmentForm.addEventListener("submit", async (event) => {
     } finally {
         moveIntoApartmentSubmit.disabled = false;
     }
+});
+
+const loadMemberCommittees = async (personId) => {
+    memberCommitteesPanel.hidden = true;
+    memberCommitteeList.replaceChildren();
+    availableCommitteeSelect.replaceChildren(new Option("Chargement des comités...", ""));
+    availableCommitteeSelect.disabled = true;
+    addMemberCommitteeSubmit.disabled = true;
+    memberCommitteesStatus.textContent = "Chargement des comités...";
+    memberCommitteesStatus.hidden = false;
+
+    try {
+        const response = await fetch(`/admin/person-details?person_id=${encodeURIComponent(personId)}`);
+        if (String(committeeMemberSelect.value) !== String(personId)) {
+            return;
+        }
+        if (!response.ok) {
+            memberCommitteesStatus.textContent = response.status === 403
+                ? "Vous n'avez pas l'autorisation de consulter ces détails."
+                : "Impossible de charger les détails du membre.";
+            availableCommitteeSelect.replaceChildren(new Option("Impossible de charger les comités.", ""));
+            return;
+        }
+
+        const memberDetails = await response.json();
+        if (String(committeeMemberSelect.value) !== String(personId)) {
+            return;
+        }
+
+        memberCommitteesHeading.textContent = `${memberDetails.firstName} ${memberDetails.lastName}`;
+        const memberCommittees = memberDetails.committees.filter((committee) => committee.isPartOfCommittee);
+        const availableCommittees = memberDetails.committees.filter((committee) => !committee.isPartOfCommittee);
+
+        if (memberCommittees.length === 0) {
+            const emptyMessage = document.createElement("li");
+            emptyMessage.className = "py-2 text-center";
+            emptyMessage.textContent = "Ce membre ne fait partie d'aucun comité.";
+            memberCommitteeList.append(emptyMessage);
+        }
+
+        memberCommittees.forEach((committee) => {
+            const row = document.createElement("li");
+            row.className = "flex items-center gap-3 py-2";
+
+            const name = document.createElement("span");
+            name.className = "committee-name min-w-0 flex-1";
+            name.textContent = committee.committeeName;
+
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "committee-membership-action flex-none rounded-lg border p-2";
+            button.dataset.committeeId = committee.committeeId;
+            button.dataset.committeeName = committee.committeeName;
+            button.setAttribute(
+                "aria-label",
+                `Retirer ${memberDetails.firstName} ${memberDetails.lastName} du comité ${committee.committeeName}`
+            );
+            button.title = button.getAttribute("aria-label");
+            button.innerHTML = '<svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke-width="2" stroke-linecap="round" /></svg>';
+
+            row.append(name, button);
+            memberCommitteeList.append(row);
+        });
+
+        availableCommitteeSelect.replaceChildren();
+        if (availableCommittees.length === 0) {
+            availableCommitteeSelect.add(new Option("Tous les comités sont déjà attribués.", ""));
+        } else {
+            availableCommitteeSelect.add(new Option("Choisir un comité à ajouter", ""));
+            availableCommittees.forEach((committee) => {
+                availableCommitteeSelect.add(new Option(committee.committeeName, committee.committeeId));
+            });
+            availableCommitteeSelect.disabled = false;
+        }
+
+        memberCommitteesStatus.hidden = true;
+        memberCommitteesPanel.hidden = false;
+    } catch {
+        if (String(committeeMemberSelect.value) === String(personId)) {
+            memberCommitteesStatus.textContent = "Une erreur de connexion a empêché le chargement des comités.";
+            availableCommitteeSelect.replaceChildren(new Option("Impossible de charger les comités.", ""));
+        }
+    }
+};
+
+committeeMemberSelect.addEventListener("change", () => {
+    if (committeeMemberSelect.value) {
+        loadMemberCommittees(committeeMemberSelect.value);
+    }
+});
+
+availableCommitteeSelect.addEventListener("change", () => {
+    addMemberCommitteeSubmit.disabled = !availableCommitteeSelect.value;
+});
+
+const updateCommitteeMembership = async (personId, committeeId, committeeName, isAdding, button) => {
+    const memberName = committeeMemberSelect.selectedOptions[0].textContent.trim();
+    const action = isAdding ? "ajouter" : "retirer";
+    const preposition = isAdding ? "au" : "du";
+
+    if (!window.confirm(`Confirmer l'action : ${action} ${memberName} ${preposition} comité ${committeeName} ?`)) {
+        return;
+    }
+
+    button.disabled = true;
+    committeeMemberSelect.disabled = true;
+    addMemberCommitteeSubmit.disabled = true;
+    memberCommitteesStatus.hidden = true;
+
+    try {
+        const response = await fetch(isAdding
+            ? "/admin/person-committee-create"
+            : "/admin/person-committee-delete", {
+            method: isAdding ? "POST" : "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ personId, committeeId })
+        });
+
+        if (!response.ok) {
+            memberCommitteesStatus.textContent = response.status === 403
+                ? "Vous n'avez pas l'autorisation de modifier les comités."
+                : "Impossible de modifier l'appartenance au comité. Veuillez réessayer.";
+            memberCommitteesStatus.hidden = false;
+            return;
+        }
+
+        await loadMemberCommittees(personId);
+    } catch {
+        memberCommitteesStatus.textContent = "Une erreur de connexion a empêché la modification du comité.";
+        memberCommitteesStatus.hidden = false;
+    } finally {
+        button.disabled = false;
+        committeeMemberSelect.disabled = false;
+        addMemberCommitteeSubmit.disabled = !availableCommitteeSelect.value;
+    }
+};
+
+memberCommitteeList.addEventListener("click", async (event) => {
+    const button = event.target.closest(".committee-membership-action");
+    if (!(button instanceof HTMLButtonElement)) {
+        return;
+    }
+
+    const personId = Number(committeeMemberSelect.value);
+    const committeeId = Number(button.dataset.committeeId);
+    await updateCommitteeMembership(personId, committeeId, button.dataset.committeeName, false, button);
+});
+
+addMemberCommitteeSubmit.addEventListener("click", async () => {
+    if (!availableCommitteeSelect.value || !committeeMemberSelect.value) {
+        return;
+    }
+
+    const selectedCommittee = availableCommitteeSelect.selectedOptions[0];
+    await updateCommitteeMembership(
+        Number(committeeMemberSelect.value),
+        Number(availableCommitteeSelect.value),
+        selectedCommittee.textContent.trim(),
+        true,
+        addMemberCommitteeSubmit);
+});
+
+const loadMemberResponsibilities = async (personId) => {
+    memberResponsibilitiesPanel.hidden = true;
+    memberResponsibilityList.replaceChildren();
+    availableResponsibilitySelect.replaceChildren(new Option("Chargement des responsabilités...", ""));
+    availableResponsibilitySelect.disabled = true;
+    addMemberResponsibilitySubmit.disabled = true;
+    memberResponsibilitiesStatus.textContent = "Chargement des responsabilités...";
+    memberResponsibilitiesStatus.hidden = false;
+
+    try {
+        const response = await fetch(`/admin/person-details?person_id=${encodeURIComponent(personId)}`);
+        if (String(responsibilityMemberSelect.value) !== String(personId)) {
+            return;
+        }
+        if (!response.ok) {
+            memberResponsibilitiesStatus.textContent = response.status === 403
+                ? "Vous n'avez pas l'autorisation de consulter ces détails."
+                : "Impossible de charger les détails du membre.";
+            availableResponsibilitySelect.replaceChildren(new Option("Impossible de charger les responsabilités.", ""));
+            return;
+        }
+
+        const memberDetails = await response.json();
+        if (String(responsibilityMemberSelect.value) !== String(personId)) {
+            return;
+        }
+
+        memberResponsibilitiesHeading.textContent = `${memberDetails.firstName} ${memberDetails.lastName}`;
+        const memberResponsibilities = memberDetails.responsibilities.filter((responsibility) => responsibility.hasResponsibility);
+        const availableResponsibilities = memberDetails.responsibilities.filter((responsibility) => !responsibility.hasResponsibility);
+
+        if (memberResponsibilities.length === 0) {
+            const emptyMessage = document.createElement("li");
+            emptyMessage.className = "py-2 text-center";
+            emptyMessage.textContent = "Ce membre n'a aucune responsabilité.";
+            memberResponsibilityList.append(emptyMessage);
+        }
+
+        memberResponsibilities.forEach((responsibility) => {
+            const row = document.createElement("li");
+            row.className = "flex items-center gap-3 py-2";
+
+            const responsibilityLabel = `(${responsibility.committeeName}) ${responsibility.responsibilityName}`;
+            const name = document.createElement("span");
+            name.className = "min-w-0 flex-1";
+            name.textContent = responsibilityLabel;
+
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "responsibility-membership-action flex-none rounded-lg border p-2";
+            button.dataset.responsibilityId = responsibility.responsibilityId;
+            button.dataset.responsibilityName = responsibilityLabel;
+            button.setAttribute(
+                "aria-label",
+                `Retirer ${memberDetails.firstName} ${memberDetails.lastName} de la responsabilité ${responsibilityLabel}`
+            );
+            button.title = button.getAttribute("aria-label");
+            button.innerHTML = '<svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke-width="2" stroke-linecap="round" /></svg>';
+
+            row.append(name, button);
+            memberResponsibilityList.append(row);
+        });
+
+        availableResponsibilitySelect.replaceChildren();
+        if (availableResponsibilities.length === 0) {
+            availableResponsibilitySelect.add(new Option("Toutes les responsabilités sont déjà attribuées.", ""));
+        } else {
+            availableResponsibilitySelect.add(new Option("Choisir une responsabilité à ajouter", ""));
+            availableResponsibilities.forEach((responsibility) => {
+                const responsibilityLabel = `(${responsibility.committeeName}) ${responsibility.responsibilityName}`;
+                availableResponsibilitySelect.add(new Option(
+                    responsibilityLabel,
+                    responsibility.responsibilityId
+                ));
+            });
+            availableResponsibilitySelect.disabled = false;
+        }
+
+        memberResponsibilitiesStatus.hidden = true;
+        memberResponsibilitiesPanel.hidden = false;
+    } catch {
+        if (String(responsibilityMemberSelect.value) === String(personId)) {
+            memberResponsibilitiesStatus.textContent = "Une erreur de connexion a empêché le chargement des responsabilités.";
+            availableResponsibilitySelect.replaceChildren(new Option("Impossible de charger les responsabilités.", ""));
+        }
+    }
+};
+
+responsibilityMemberSelect.addEventListener("change", () => {
+    if (responsibilityMemberSelect.value) {
+        loadMemberResponsibilities(responsibilityMemberSelect.value);
+    }
+});
+
+availableResponsibilitySelect.addEventListener("change", () => {
+    addMemberResponsibilitySubmit.disabled = !availableResponsibilitySelect.value;
+});
+
+const updateResponsibilityMembership = async (personId, responsibilityId, responsibilityName, isAdding, button) => {
+    const memberName = responsibilityMemberSelect.selectedOptions[0].textContent.trim();
+    const action = isAdding ? "ajouter" : "retirer";
+    const preposition = isAdding ? "à" : "de";
+
+    if (!window.confirm(`Confirmer l'action : ${action} ${memberName} ${preposition} la responsabilité ${responsibilityName} ?`)) {
+        return;
+    }
+
+    button.disabled = true;
+    responsibilityMemberSelect.disabled = true;
+    addMemberResponsibilitySubmit.disabled = true;
+    memberResponsibilitiesStatus.hidden = true;
+
+    try {
+        const response = await fetch(isAdding
+            ? "/admin/person-responsibility-create"
+            : "/admin/person-responsibility-delete", {
+            method: isAdding ? "POST" : "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ personId, responsibilityId })
+        });
+
+        if (!response.ok) {
+            memberResponsibilitiesStatus.textContent = response.status === 403
+                ? "Vous n'avez pas l'autorisation de modifier les responsabilités."
+                : "Impossible de modifier la responsabilité. Veuillez réessayer.";
+            memberResponsibilitiesStatus.hidden = false;
+            return;
+        }
+
+        await loadMemberResponsibilities(personId);
+    } catch {
+        memberResponsibilitiesStatus.textContent = "Une erreur de connexion a empêché la modification de la responsabilité.";
+        memberResponsibilitiesStatus.hidden = false;
+    } finally {
+        button.disabled = false;
+        responsibilityMemberSelect.disabled = false;
+        addMemberResponsibilitySubmit.disabled = !availableResponsibilitySelect.value;
+    }
+};
+
+memberResponsibilityList.addEventListener("click", async (event) => {
+    const button = event.target.closest(".responsibility-membership-action");
+    if (!(button instanceof HTMLButtonElement)) {
+        return;
+    }
+
+    await updateResponsibilityMembership(
+        Number(responsibilityMemberSelect.value),
+        Number(button.dataset.responsibilityId),
+        button.dataset.responsibilityName,
+        false,
+        button
+    );
+});
+
+addMemberResponsibilitySubmit.addEventListener("click", async () => {
+    if (!availableResponsibilitySelect.value || !responsibilityMemberSelect.value) {
+        return;
+    }
+
+    const selectedResponsibility = availableResponsibilitySelect.selectedOptions[0];
+    await updateResponsibilityMembership(
+        Number(responsibilityMemberSelect.value),
+        Number(availableResponsibilitySelect.value),
+        selectedResponsibility.textContent.trim(),
+        true,
+        addMemberResponsibilitySubmit
+    );
 });
