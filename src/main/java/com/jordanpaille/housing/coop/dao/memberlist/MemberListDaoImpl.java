@@ -135,6 +135,7 @@ public class MemberListDaoImpl implements MemberListDao {
                         LEFT JOIN responsibilities r on pr.responsibility_id = r.responsibility_id AND r.committee_id = c.committee_id
                         LEFT JOIN admin_person ap on p.person_id = ap.person_id
                         LEFT JOIN admins a on ap.admin_id = a.admin_id
+                        JOIN person_apartment pa on p.person_id = pa.person_id\s
                 )
                 UNION
                 (
@@ -154,6 +155,7 @@ public class MemberListDaoImpl implements MemberListDao {
                         JOIN persons p ON pr.person_id = p.person_id
                         LEFT JOIN admin_person ap on p.person_id = ap.person_id
                         LEFT JOIN admins a on ap.admin_id = a.admin_id
+                        JOIN person_apartment pa on p.person_id = pa.person_id
                 )
                 """;
 
