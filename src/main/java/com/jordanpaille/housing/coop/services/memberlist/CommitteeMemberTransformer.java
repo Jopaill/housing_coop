@@ -5,6 +5,7 @@ import com.jordanpaille.housing.coop.entity.CommitteeWithMembersDto;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -56,6 +57,9 @@ public class CommitteeMemberTransformer {
             for (MemberAccumulator member : members.values()) {
                 memberDocuments.add(member.toDocument());
             }
+            memberDocuments.sort(Comparator.comparing(
+                    CommitteeWithMembersDoc.MemberWithResponsibilities::isAdmin
+            ).reversed());
             return new CommitteeWithMembersDoc(committeeId, committeeName, memberDocuments);
         }
     }

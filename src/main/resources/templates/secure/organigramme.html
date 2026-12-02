@@ -13,9 +13,36 @@
         <main class="relative flex">
             <div th:replace="~{fragments/shared :: mainNavigation}"></div>
 
-            <section class="mt-8 min-w-0 flex-auto px-2">
+            <section class="mt-8 min-w-0 flex-auto px-2 pb-8">
                 <h2 class="mb-6 text-center font-serif text-3xl font-semibold italic" th:text="${title}">Organigramme</h2>
-                <p class="text-center">Pas encore fonctionnel.</p>
+                <div class="mx-auto max-w-3xl space-y-4">
+                    <p th:if="${#lists.isEmpty(committees)}" class="text-center">Aucun comité à afficher.</p>
+
+                    <section th:each="committee : ${committees}" class="rounded-xl border border-gray-300 bg-white p-2 shadow-sm">
+                        <h3 class="mb-2 border-b border-gray-200 pb-2 text-xl font-semibold" th:text="${committee.committeeName}"></h3>
+                        <ul class="divide-y divide-gray-200">
+                            <li th:each="member : ${committee.responsibilities}" class="flex gap-1 py-1">
+                                <div class="flex min-w-0 items-center gap-1 mr-auto" th:classappend="${member.isAdmin} ? 'font-semibold text-[var(--coop-orange-500)]' : ''">
+                                    <svg th:if="${member.isAdmin}" class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                        <path
+                                            d="M3 8L4.44293 16.6576C4.76439 18.5863 6.43315 20 8.38851 20H15.6115C17.5668 20 19.2356 18.5863 19.5571 16.6576L21 8M3 8L6.75598 11.0731C7.68373 11.8321 9.06623 11.6102 9.70978 10.5989L12 7M3 8C3.82843 8 4.5 7.32843 4.5 6.5C4.5 5.67157 3.82843 5 3 5C2.17157 5 1.5 5.67157 1.5 6.5C1.5 7.32843 2.17157 8 3 8ZM21 8L17.244 11.0731C16.3163 11.8321 14.9338 11.6102 14.2902 10.5989L12 7M21 8C21.8284 8 22.5 7.32843 22.5 6.5C22.5 5.67157 21.8284 5 21 5C20.1716 5 19.5 5.67157 19.5 6.5C19.5 7.32843 20.1716 8 21 8ZM12 7C12.8284 7 13.5 6.32843 13.5 5.5C13.5 4.67157 12.8284 4 12 4C11.1716 4 10.5 4.67157 10.5 5.5C10.5 6.32843 11.1716 7 12 7Z"
+                                            stroke="currentColor"
+                                            stroke-width="1.5"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                        />
+                                    </svg>
+                                    <span class="truncate" th:text="${member.fullName}"></span>
+                                </div>
+                                <div th:if="${not #lists.isEmpty(member.responsibilities)}" class="pl-7 text-sm text-gray-600">
+                                    <th:block th:each="responsibility, status : ${member.responsibilities}">
+                                        <span th:text="${responsibility.responsibilityName}"></span><span th:if="${not status.last}">, </span>
+                                    </th:block>
+                                </div>
+                            </li>
+                        </ul>
+                    </section>
+                </div>
             </section>
         </main>
     </body>

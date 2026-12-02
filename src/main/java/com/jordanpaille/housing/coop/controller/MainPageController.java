@@ -162,6 +162,7 @@ public class MainPageController {
     public String organigramme(Model model, Authentication authentication) {
         log.info("PageAccess: '/organigramme' for '{}'", authentication.getName());
         model.addAttribute("title", "Organigramme");
+        model.addAttribute("committees", memberListService.getCommitteeWithMembers());
         return "secure/organigramme";
     }
 
