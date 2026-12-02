@@ -158,6 +158,13 @@ public class MainPageController {
         return "secure/politiques";
     }
 
+    @GetMapping("/organigramme")
+    public String organigramme(Model model, Authentication authentication) {
+        log.info("PageAccess: '/organigramme' for '{}'", authentication.getName());
+        model.addAttribute("title", "Organigramme");
+        return "secure/organigramme";
+    }
+
     @GetMapping("/administration")
     @PreAuthorize("hasRole('ADMIN')")
     public String administration(Model model, Authentication authentication) {

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title th:text="${title}">Organigramme</title>
+        <link rel="stylesheet" th:href="@{/css/app.min.css}" />
+        <script th:src="@{/js/navigation.js}" defer></script>
+    </head>
+    <body>
+        <header th:replace="~{fragments/shared :: siteHeader}"></header>
+
+        <main class="relative flex">
+            <div th:replace="~{fragments/shared :: mainNavigation}"></div>
+
+            <section class="mt-8 min-w-0 flex-auto px-2">
+                <h2 class="mb-6 text-center font-serif text-3xl font-semibold italic" th:text="${title}">Organigramme</h2>
+                <p class="text-center">Pas encore fonctionnel.</p>
+            </section>
+        </main>
+    </body>
+</html>
