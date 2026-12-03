@@ -1,6 +1,7 @@
 package com.jordanpaille.housing.coop.dao.memberlist;
 
 import com.jordanpaille.housing.coop.entity.CommitteeWithMembersDto;
+import com.jordanpaille.housing.coop.entity.Contact;
 import com.jordanpaille.housing.coop.entity.MemberDto;
 import lombok.AllArgsConstructor;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -176,6 +177,35 @@ public class MemberListDaoImpl implements MemberListDao {
                 committeeWithMembers.add(committeeMember);
             }
             return committeeWithMembers;
+        });
+    }
+
+    @Override
+    public List<Contact> getContacts() {
+        String sql = """
+                SELECT
+                    c.contact_id,
+                    c.contact_name,
+                    c.contact_description,
+                    c.contact_email
+                FROM
+                    contacts c
+                ORDER BY c.contact_name
+                """;
+
+        return jdbc.query(sql, rs -> {
+            List<Contact> contacts = new ArrayList<>();
+
+            while (rs.next()) {
+                Contact contact = Contact.builder()
+                        .contactId(rs.getObject("contact_id", Long.class))
+                        .name(rs.getString("contact_name"))
+                        .description(rs.getString("contact_description"))
+                        .email(rs.getString("contact_email"))
+                        .build();
+                contacts.add(contact);
+            }
+            return contacts;
         });
     }
 }

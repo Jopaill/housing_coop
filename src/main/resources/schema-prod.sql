@@ -98,3 +98,10 @@ CREATE TABLE IF NOT EXISTS announcements (
     title           VARCHAR(255) NOT NULL,
     body_markdown   TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS contacts (
+    contact_id          BIGSERIAL PRIMARY KEY,
+    contact_name        VARCHAR(100) NOT NULL,
+    contact_description VARCHAR(200) NOT NULL,
+    contact_email       VARCHAR(50)
+);

@@ -148,6 +148,7 @@ public class MainPageController {
         log.info("PageAccess: '/membres' for '{}'", authentication.getName());
         model.addAttribute("title", "Liste des membres");
         model.addAttribute("members", memberListService.getMemberList());
+        model.addAttribute("contacts", memberListService.getContacts());
         return "secure/members";
     }
 

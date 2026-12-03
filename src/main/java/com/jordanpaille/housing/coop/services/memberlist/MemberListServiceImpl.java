@@ -1,10 +1,7 @@
 package com.jordanpaille.housing.coop.services.memberlist;
 
 import com.jordanpaille.housing.coop.dao.memberlist.MemberListDao;
-import com.jordanpaille.housing.coop.entity.CommitteeWithMembersDoc;
-import com.jordanpaille.housing.coop.entity.CommitteeWithMembersDto;
-import com.jordanpaille.housing.coop.entity.MemberDoc;
-import com.jordanpaille.housing.coop.entity.MemberDto;
+import com.jordanpaille.housing.coop.entity.*;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -29,6 +26,11 @@ public class MemberListServiceImpl implements MemberListService {
         log.debug("MemberListServiceImpl getMemberList: rawMemberList={}", rawMemberList);
 
         return toReturn;
+    }
+
+    @Override
+    public List<Contact> getContacts() {
+        return memberListDao.getContacts();
     }
 
     @Override
