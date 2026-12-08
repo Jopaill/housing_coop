@@ -48,7 +48,7 @@ CREATE TABLE IF NOT EXISTS person_apartment (
 
 CREATE TABLE IF NOT EXISTS admins (
     admin_id   BIGSERIAL PRIMARY KEY,
-    admin_name VARCHAR(15) NOT NULL
+    admin_name VARCHAR(30) NOT NULL
 );
 CREATE UNIQUE INDEX IF NOT EXISTS admins_unique ON admins (admin_name);
 

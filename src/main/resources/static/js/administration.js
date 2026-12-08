@@ -1,6 +1,9 @@
 const createMemberForm = document.getElementById("create-member-form");
 const createMemberStatus = document.getElementById("create-member-status");
 const createMemberSubmit = document.getElementById("create-member-submit");
+const createAdminForm = document.getElementById("create-admin-form");
+const createAdminStatus = document.getElementById("create-admin-status");
+const createAdminSubmit = document.getElementById("create-admin-submit");
 const createResponsibilityForm = document.getElementById("create-responsibility-form");
 const responsibilityCommittee = document.getElementById("responsibility-committee");
 const createResponsibilityStatus = document.getElementById("create-responsibility-status");
@@ -69,6 +72,44 @@ createMemberForm.addEventListener("submit", async (event) => {
         createMemberStatus.hidden = false;
     } finally {
         createMemberSubmit.disabled = false;
+    }
+});
+
+createAdminForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    createAdminStatus.hidden = true;
+    createAdminSubmit.disabled = true;
+
+    const formData = new FormData(createAdminForm);
+    const admin = {
+        adminName: formData.get("adminName")
+    };
+
+    try {
+        const response = await fetch("/admin/admin-create", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(admin)
+        });
+
+        if (!response.ok) {
+            createAdminStatus.textContent = response.status === 403
+                ? "Vous n'avez pas l'autorisation de créer un nom d'administrateur."
+                : response.status === 400
+                    ? "Le nom d'administrateur doit contenir au maximum 15 caractères."
+                    : "Impossible de créer le nom d'administrateur. Veuillez réessayer.";
+            createAdminStatus.hidden = false;
+            return;
+        }
+
+        createAdminStatus.textContent = "Le nom d'administrateur a été créé.";
+        createAdminStatus.hidden = false;
+        createAdminForm.reset();
+    } catch {
+        createAdminStatus.textContent = "Une erreur de connexion a empêché la création du nom d'administrateur.";
+        createAdminStatus.hidden = false;
+    } finally {
+        createAdminSubmit.disabled = false;
     }
 });
 

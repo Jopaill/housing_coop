@@ -199,6 +199,23 @@
                         </div>
                     </section>
                 </section>
+
+                <section class="mx-auto mt-8 max-w-xl rounded-3xl border-2 p-6">
+                    <h3 class="mb-4 text-2xl font-semibold">Créer un nom d'administrateur</h3>
+                    <form id="create-admin-form" class="space-y-4">
+                        <div class="space-y-1">
+                            <label for="admin-name" class="block">Nom de l'administrateur</label>
+                            <input id="admin-name" name="adminName" type="text" maxlength="30" required
+                                   aria-describedby="admin-name-help"
+                                   class="w-full rounded-lg border-2 bg-white px-3 py-2" />
+                            <p id="admin-name-help" class="text-sm text-gray-600">30 caractères maximum.</p>
+                        </div>
+                        <p id="create-admin-status" role="status" aria-live="polite" hidden></p>
+                        <button id="create-admin-submit" type="submit" class="coop-green-button rounded-lg border px-3 py-2">
+                            Créer le nom d'administrateur
+                        </button>
+                    </form>
+                </section>
             </section>
         </main>
 
