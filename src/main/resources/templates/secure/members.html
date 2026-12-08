@@ -26,7 +26,9 @@
                                     th:attr="data-copy-text=${contact.email},aria-label=|Copier le courriel de ${contact.name}|"
                                     aria-expanded="false"
                                 >
-                                    <span class="block min-w-0 truncate"> <span th:text="${contact.name}"></span><span class="contact-copy-summary-email">: <span class="text-[var(--coop-orange-500)]" th:text="${contact.email}"></span></span> </span>
+                                    <span class="block min-w-0 truncate">
+                                        <span th:text="${contact.name}"></span><span class="contact-copy-summary-email">: <span class="text-[var(--coop-orange-500)]" th:text="${contact.email}"></span></span>
+                                    </span>
                                     <span class="contact-copy-details mt-1 hidden">
                                         <span class="block break-all text-[var(--coop-orange-500)]" th:text="${contact.email}"></span>
                                         <span class="contact-copy-status block text-xs text-gray-600" aria-live="polite"></span>
@@ -85,6 +87,7 @@
                         <li
                             th:each="member : ${members}"
                             th:classappend="${member.isMember == false and member.isEmpty == false} ? 'member-external hidden' : ''"
+                            th:style="${member.isEmpty == true ? 'background-color: var(--coop-green-100)' : (member.isMember == false and member.isEmpty == false ? 'background-color: var(--coop-brown-100)' : '')}"
                             th:attr="data-admin=${member.admin != null},data-is-member=${member.isMember},data-is-empty=${member.isEmpty},data-has-email=${member.hasEmail},data-first-name=${member.firstName},data-last-name=${member.lastName}"
                             data-selected="false"
                             class="member-row group flex min-h-10 cursor-pointer items-stretch gap-2 rounded-lg border border-gray-300 bg-white shadow-sm data-[is-empty=true]:cursor-default data-[selected=true]:border-[var(--coop-green-700)] data-[selected=true]:bg-[var(--coop-green-700)] data-[selected=true]:text-[var(--coop-pink-400)]"
@@ -106,10 +109,10 @@
                                     <span class="min-w-0 truncate" th:text="${member.admin}"></span>
                                 </p>
                                 <div class="flex min-w-0 items-center gap-2">
+                                    <p class="text-1xl w-18 flex-none" th:text="${member.civicNumber}"></p>
                                     <p class="text-1xl min-w-0 flex-1 truncate" th:if="${member.isEmpty == true}">Vide / Rénovation</p>
                                     <p class="text-1xl min-w-0 flex-1 truncate" th:if="${member.isEmpty == false and member.isMember == true}" th:text="|${member.firstName} ${member.lastName}|"></p>
                                     <p class="min-w-0 flex-1 truncate text-sm" th:if="${member.isEmpty == false and member.isMember == false}">Locataire Externe</p>
-                                    <p class="text-1xl w-18 flex-none" th:text="${member.civicNumber}"></p>
                                 </div>
                                 <div class="flex items-center">
                                     <div class="w-2"></div>
