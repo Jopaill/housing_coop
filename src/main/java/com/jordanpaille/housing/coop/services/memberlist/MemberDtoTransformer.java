@@ -53,6 +53,7 @@ public class MemberDtoTransformer {
                 .hasEmail(memberDto.hasEmail())
                 .isEmpty(null == memberDto.firstName()) // Empty apartments have no joined person.
                 .admin(memberDto.adminName())
+                .adminId(memberDto.adminId())
                 .committeeResponsibilityMap(new HashMap<>())
                 .build();
     }

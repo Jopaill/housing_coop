@@ -29,6 +29,7 @@ public class MemberListDaoImpl implements MemberListDao {
                     p.is_member,
                     p.has_email,
                     admin.admin_name,
+                    admin.admin_id,
                     c.committee_name,
                     r.responsibility_name,
                     c2.committee_name AS "responsibility_committee"
@@ -61,6 +62,7 @@ public class MemberListDaoImpl implements MemberListDao {
                         .isMember(rs.getBoolean("is_member")) // Note: getBoolean results to 'false' when value is null (see getBoolean() docs)
                         .hasEmail(rs.getBoolean("has_email")) // Note: getBoolean results to 'false' when value is null (see getBoolean() docs)
                         .adminName(rs.getString("admin_name"))
+                        .adminId(rs.getObject("admin_id", Long.class))
                         .committee(rs.getString("committee_name"))
                         .responsibility(rs.getString("responsibility_name"))
                         .responsibilityCommittee(rs.getString("responsibility_committee"))

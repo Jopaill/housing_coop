@@ -22,6 +22,15 @@ const memberResponsibilitiesHeading = document.getElementById("member-responsibi
 const memberResponsibilityList = document.getElementById("member-responsibility-list");
 const availableResponsibilitySelect = document.getElementById("available-responsibility-select");
 const addMemberResponsibilitySubmit = document.getElementById("add-member-responsibility-submit");
+const adminMemberSelect = document.getElementById("admin-member-select");
+const memberAdminStatus = document.getElementById("member-admin-status");
+const memberAdminPanel = document.getElementById("member-admin-panel");
+const memberAdminHeading = document.getElementById("member-admin-heading");
+const memberAdminList = document.getElementById("member-admin-list");
+const memberAdminAssignmentHelp = document.getElementById("member-admin-assignment-help");
+const memberAdminAssignmentPanel = document.getElementById("member-admin-assignment-panel");
+const availableAdminSelect = document.getElementById("available-admin-select");
+const addMemberAdminSubmit = document.getElementById("add-member-admin-submit");
 const moveMemberList = document.getElementById("move-member-list");
 const moveMemberStatus = document.getElementById("move-member-status");
 const moveMemberEmpty = document.getElementById("move-member-empty");
@@ -631,4 +640,156 @@ addMemberResponsibilitySubmit.addEventListener("click", async () => {
         true,
         addMemberResponsibilitySubmit
     );
+});
+
+const renderMemberAdmin = () => {
+    const selectedOption = adminMemberSelect.selectedOptions[0];
+    memberAdminPanel.hidden = true;
+    memberAdminAssignmentPanel.hidden = true;
+    memberAdminAssignmentHelp.hidden = true;
+    memberAdminStatus.hidden = true;
+    memberAdminList.replaceChildren();
+    availableAdminSelect.value = "";
+    availableAdminSelect.disabled = availableAdminSelect.options.length <= 1;
+    addMemberAdminSubmit.disabled = true;
+
+    if (!adminMemberSelect.value || !selectedOption) {
+        return;
+    }
+
+    memberAdminHeading.textContent = selectedOption.textContent.trim();
+    const adminId = selectedOption.dataset.adminId;
+    const adminName = selectedOption.dataset.adminName;
+
+    if (!adminId || !adminName) {
+        const row = document.createElement("li");
+        row.className = "py-2 text-center";
+        row.textContent = "Ce membre n'est pas administrateur.";
+        memberAdminList.append(row);
+        memberAdminPanel.hidden = false;
+        memberAdminAssignmentPanel.hidden = false;
+        return;
+    }
+
+    memberAdminAssignmentHelp.hidden = false;
+    const row = document.createElement("li");
+    row.className = "flex items-center gap-3 py-2";
+
+    const name = document.createElement("span");
+    name.className = "min-w-0 flex-1";
+    name.textContent = adminName;
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "member-admin-remove flex-none rounded-lg border p-2";
+    button.dataset.adminId = adminId;
+    button.setAttribute("aria-label", `Retirer le rôle ${adminName} de ${selectedOption.textContent.trim()}`);
+    button.title = button.getAttribute("aria-label");
+    button.innerHTML = '<svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke-width="2" stroke-linecap="round" /></svg>';
+
+    row.append(name, button);
+    memberAdminList.append(row);
+    memberAdminPanel.hidden = false;
+};
+
+adminMemberSelect.addEventListener("change", renderMemberAdmin);
+
+availableAdminSelect.addEventListener("change", () => {
+    addMemberAdminSubmit.disabled = !availableAdminSelect.value;
+});
+
+addMemberAdminSubmit.addEventListener("click", async () => {
+    if (!adminMemberSelect.value || !availableAdminSelect.value) {
+        return;
+    }
+
+    const selectedMember = adminMemberSelect.selectedOptions[0];
+    const selectedAdmin = availableAdminSelect.selectedOptions[0];
+    const personId = Number(adminMemberSelect.value);
+    const adminId = Number(availableAdminSelect.value);
+
+    addMemberAdminSubmit.disabled = true;
+    availableAdminSelect.disabled = true;
+    adminMemberSelect.disabled = true;
+    memberAdminStatus.hidden = true;
+
+    try {
+        const response = await fetch("/admin/admin-person-create", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ personId, adminId })
+        });
+
+        if (!response.ok) {
+            memberAdminStatus.textContent = response.status === 403
+                ? "Vous n'avez pas l'autorisation de modifier les administrateurs."
+                : "Impossible d'ajouter le titre d'administrateur. Veuillez réessayer.";
+            memberAdminStatus.hidden = false;
+            return;
+        }
+
+        selectedMember.dataset.adminId = String(adminId);
+        selectedMember.dataset.adminName = selectedAdmin.textContent.trim();
+        renderMemberAdmin();
+        memberAdminStatus.textContent = "Le titre d'administrateur a été ajouté.";
+        memberAdminStatus.hidden = false;
+    } catch {
+        memberAdminStatus.textContent = "Une erreur de connexion a empêché l'ajout du titre d'administrateur.";
+        memberAdminStatus.hidden = false;
+    } finally {
+        adminMemberSelect.disabled = false;
+        availableAdminSelect.disabled = Boolean(adminMemberSelect.selectedOptions[0].dataset.adminId)
+            || availableAdminSelect.options.length <= 1;
+        addMemberAdminSubmit.disabled = availableAdminSelect.disabled || !availableAdminSelect.value;
+    }
+});
+
+memberAdminList.addEventListener("click", async (event) => {
+    const button = event.target.closest(".member-admin-remove");
+    if (!(button instanceof HTMLButtonElement)) {
+        return;
+    }
+
+    const selectedOption = adminMemberSelect.selectedOptions[0];
+    const personId = Number(adminMemberSelect.value);
+    const adminId = Number(button.dataset.adminId);
+    const memberName = selectedOption.textContent.trim();
+    const adminName = selectedOption.dataset.adminName;
+
+    if (!window.confirm(`Confirmer le retrait du rôle d'administrateur « ${adminName} » de ${memberName} ?`)) {
+        return;
+    }
+
+    button.disabled = true;
+    adminMemberSelect.disabled = true;
+    memberAdminStatus.hidden = true;
+
+    try {
+        const response = await fetch("/admin/admin-person-delete", {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ personId, adminId })
+        });
+
+        if (!response.ok) {
+            memberAdminStatus.textContent = response.status === 403
+                ? "Vous n'avez pas l'autorisation de modifier les administrateurs."
+                : response.status === 404
+                    ? "Ce rôle d'administrateur n'est plus attribué à ce membre."
+                    : "Impossible de retirer le rôle d'administrateur. Veuillez réessayer.";
+            memberAdminStatus.hidden = false;
+            return;
+        }
+
+        selectedOption.dataset.adminId = "";
+        selectedOption.dataset.adminName = "";
+        renderMemberAdmin();
+        memberAdminStatus.textContent = "Le rôle d'administrateur a été retiré.";
+        memberAdminStatus.hidden = false;
+    } catch {
+        memberAdminStatus.textContent = "Une erreur de connexion a empêché le retrait du rôle d'administrateur.";
+        memberAdminStatus.hidden = false;
+    } finally {
+        adminMemberSelect.disabled = false;
+    }
 });

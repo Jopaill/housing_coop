@@ -119,7 +119,8 @@ button:hover,
 #close-announcement-dialog,
 #move-member-list .move-member-button,
 #member-committee-list .committee-membership-action,
-#member-responsibility-list .responsibility-membership-action {
+#member-responsibility-list .responsibility-membership-action,
+#member-admin-list .member-admin-remove {
     background-color: #fee2e2;
     border-color: #fecaca;
     color: #ef4444;
@@ -129,7 +130,8 @@ button:hover,
 #close-announcement-dialog:hover,
 #move-member-list .move-member-button:hover,
 #member-committee-list .committee-membership-action:hover,
-#member-responsibility-list .responsibility-membership-action:hover {
+#member-responsibility-list .responsibility-membership-action:hover,
+#member-admin-list .member-admin-remove:hover {
     background-color: #fecaca;
     color: #b91c1c;
 }

@@ -14,6 +14,7 @@ public record MemberDto(
         boolean isMember,
         boolean hasEmail,
         String adminName,
+        Long adminId,
         String committee,
         String responsibility,
         String responsibilityCommittee

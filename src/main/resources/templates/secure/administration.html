@@ -216,6 +216,54 @@
                         </button>
                     </form>
                 </section>
+
+                <section class="mx-auto mt-8 max-w-4xl rounded-3xl border-2 p-6">
+                    <h3 class="mb-4 text-2xl font-semibold">Administrateur d'un membre</h3>
+                    <div class="mx-auto max-w-xl space-y-2">
+                        <label for="admin-member-select" class="block">Membre</label>
+                        <select id="admin-member-select" class="w-full rounded-lg border-2 bg-white px-3 py-2"
+                                th:disabled="${#lists.isEmpty(memberOptions)}">
+                            <option value="" selected disabled>Choisir un membre</option>
+                            <option th:each="member : ${memberOptions}"
+                                    th:value="${member.personId}"
+                                    th:text="|${member.firstName} ${member.lastName}|"
+                                    th:attr="data-admin-id=${member.adminId},data-admin-name=${member.admin}"></option>
+                        </select>
+                        <p th:if="${#lists.isEmpty(memberOptions)}" class="text-sm text-gray-600">
+                            Aucun membre disponible.
+                        </p>
+                    </div>
+                    <p id="member-admin-status" class="mt-4 text-center" role="status" aria-live="polite" hidden></p>
+                    <section id="member-admin-panel" class="mx-auto mt-6 max-w-2xl" hidden>
+                        <h4 id="member-admin-heading" class="mb-2 text-xl font-semibold"></h4>
+                        <ul id="member-admin-list" class="divide-y"></ul>
+                    </section>
+                    <p id="member-admin-assignment-help" class="mt-4 text-center text-sm text-gray-600" hidden>
+                        Retirez d'abord le titre actuel pour en attribuer un autre.
+                    </p>
+                    <section id="member-admin-assignment-panel" class="mx-auto mt-6 max-w-2xl" hidden>
+                        <h4 class="mb-2 text-xl font-semibold">Ajouter un titre d'administrateur</h4>
+                        <div class="flex items-center gap-2">
+                            <label for="available-admin-select" class="sr-only">Titre d'administrateur à ajouter</label>
+                            <select id="available-admin-select"
+                                    class="min-w-0 flex-1 rounded-lg border-2 bg-white px-3 py-2"
+                                    th:disabled="${#lists.isEmpty(adminOptions)}">
+                                <option value="" selected disabled
+                                        th:text="${#lists.isEmpty(adminOptions)} ? 'Aucun titre disponible' : 'Choisir un titre à ajouter'">
+                                    Choisir un titre à ajouter
+                                </option>
+                                <option th:each="admin : ${adminOptions}"
+                                        th:value="${admin.adminId}"
+                                        th:text="${admin.adminName}"></option>
+                            </select>
+                            <button id="add-member-admin-submit" type="button"
+                                    class="coop-green-button flex-none whitespace-nowrap rounded-lg border px-3 py-2"
+                                    th:disabled="${#lists.isEmpty(adminOptions)}">
+                                Ajouter un titre
+                            </button>
+                        </div>
+                    </section>
+                </section>
             </section>
         </main>
 

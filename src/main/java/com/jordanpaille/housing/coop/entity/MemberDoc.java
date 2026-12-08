@@ -19,6 +19,7 @@ public record MemberDoc(
         boolean hasEmail,
         boolean isEmpty,
         String admin,
+        Long adminId,
         Map<String, List<String>> committeeResponsibilityMap
 ) {
     public void addCommitteeIfNotNullAndNotAlreadyPresent(String committeeToAdd) {
