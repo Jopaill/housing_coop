@@ -89,6 +89,12 @@ button:hover,
     background-color: var(--coop-orange-300);
 }
 
+#contacts-list .contact-copy-button,
+#contacts-list .contact-copy-button:hover {
+    background-color: white;
+    color: var(--coop-green-700);
+}
+
 #committee-filter.text-gray-900 {
     background-color: var(--coop-green-700);
     border-color: var(--coop-green-700);

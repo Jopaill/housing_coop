@@ -19,22 +19,19 @@
                     <div id="contacts-content">
                         <h3 class="text-1xl mb-2 text-center font-serif font-semibold italic">Contacts</h3>
                         <ul id="contacts-list" class="mb-2 space-y-1">
-                            <li th:each="contact : ${contacts}" class="group flex min-h-10 items-stretch gap-2 rounded-lg border border-gray-300 bg-white shadow-sm">
-                                <div class="flex min-w-0 flex-1 items-center rounded-md pl-2">
-                                    <p class="text-1xl min-w-0 flex-1 truncate" th:text="${contact.name}"></p>
-                                </div>
-                                <div th:if="${contact.email != null and !#strings.isEmpty(contact.email)}" class="member-actions relative flex flex-none items-center self-stretch border-l border-gray-300">
-                                    <button type="button" class="member-actions-toggle flex items-center justify-center self-stretch rounded-r-[7px] px-2 text-[var(--coop-orange-500)] hover:bg-indigo-50" th:attr="aria-label=|Actions pour ${contact.name}|" aria-expanded="false">
-                                        <svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor" aria-hidden="true">
-                                            <path d="M20 13.5a1.5 1.5 0 1 1 1.5-1.5 1.502 1.502 0 0 1-1.5 1.5zM13.5 12a1.5 1.5 0 1 0-1.5 1.5 1.502 1.502 0 0 0 1.5-1.5zm-8 0A1.5 1.5 0 1 0 4 13.5 1.502 1.502 0 0 0 5.5 12z" />
-                                            <path fill="none" d="M0 0h24v24H0z" />
-                                        </svg>
-                                    </button>
-                                    <div class="member-actions-menu absolute top-1/2 right-full z-30 mr-2 hidden min-w-48 -translate-y-1/2 rounded-lg border border-gray-300 bg-white p-1 shadow-lg">
-                                        <a th:href="|mailto:${contact.email}|" class="block px-3 py-2 hover:bg-indigo-50">Envoyer un courriel</a>
-                                        <button type="button" class="member-copy-action block w-full px-3 py-2 text-left hover:bg-indigo-50" th:attr="data-copy-text=${contact.email}" data-copy-label="Copier courriel">Copier courriel</button>
-                                    </div>
-                                </div>
+                            <li th:each="contact : ${contacts}" class="min-w-0 rounded-lg border border-gray-300 bg-white shadow-sm">
+                                <button
+                                    type="button"
+                                    class="contact-copy-button block w-full min-w-0 rounded-lg bg-white px-2 py-2 text-left text-inherit hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                                    th:attr="data-copy-text=${contact.email},aria-label=|Copier le courriel de ${contact.name}|"
+                                    aria-expanded="false"
+                                >
+                                    <span class="block min-w-0 truncate"> <span th:text="${contact.name}"></span><span class="contact-copy-summary-email">: <span class="text-[var(--coop-orange-500)]" th:text="${contact.email}"></span></span> </span>
+                                    <span class="contact-copy-details mt-1 hidden">
+                                        <span class="block break-all text-[var(--coop-orange-500)]" th:text="${contact.email}"></span>
+                                        <span class="contact-copy-status block text-xs text-gray-600" aria-live="polite"></span>
+                                    </span>
+                                </button>
                             </li>
                             <li th:if="${#lists.isEmpty(contacts)}" class="rounded-lg border border-gray-300 bg-white p-4 text-center text-gray-600">Aucun contact à afficher.</li>
                         </ul>
@@ -210,6 +207,7 @@
             const copySelectedEmailsStatus = document.getElementById("copy-selected-emails-status");
             const memberActionButtons = document.querySelectorAll(".member-actions-toggle");
             const memberActionMenus = document.querySelectorAll(".member-actions-menu");
+            const contactCopyButtons = document.querySelectorAll(".contact-copy-button");
 
             contactsToggleButton.addEventListener("click", () => {
                 const shouldShow = contactsToggleButton.getAttribute("aria-expanded") !== "true";
@@ -451,6 +449,42 @@
                         openButton.focus();
                     }
                 }
+            });
+
+            contactCopyButtons.forEach((button) => {
+                button.addEventListener("click", async () => {
+                    const shouldExpand = button.getAttribute("aria-expanded") !== "true";
+
+                    contactCopyButtons.forEach((contactButton) => {
+                        contactButton.querySelector(".contact-copy-details").classList.add("hidden");
+                        contactButton.querySelector(".contact-copy-summary-email").classList.remove("hidden");
+                        contactButton.querySelector(".contact-copy-status").textContent = "";
+                        contactButton.setAttribute("aria-expanded", "false");
+                    });
+
+                    if (!shouldExpand) {
+                        return;
+                    }
+
+                    const details = button.querySelector(".contact-copy-details");
+                    const summaryEmail = button.querySelector(".contact-copy-summary-email");
+                    const status = button.querySelector(".contact-copy-status");
+                    details.classList.remove("hidden");
+                    summaryEmail.classList.add("hidden");
+                    button.setAttribute("aria-expanded", "true");
+                    status.textContent = "copie en cours...";
+
+                    try {
+                        if (!navigator.clipboard) {
+                            throw new Error("Clipboard access is unavailable.");
+                        }
+                        await navigator.clipboard.writeText(button.dataset.copyText);
+                        status.textContent = "courriel copié";
+                    } catch (error) {
+                        console.error("Unable to copy contact email.", error);
+                        status.textContent = "impossible de copier le courriel";
+                    }
+                });
             });
 
             document.querySelectorAll(".member-copy-action").forEach((button) => {
